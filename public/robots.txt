@@ -1,0 +1,20 @@
+# Robots.txt for JIS Consultancy
+# Allow search engines to crawl all content
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /private
+
+# Specific rules for major search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Sitemap location
+Sitemap: https://jisconsultancy.com/sitemap.xml
+
+# Crawl delay (optional - set to 1 second)
+Crawl-delay: 1

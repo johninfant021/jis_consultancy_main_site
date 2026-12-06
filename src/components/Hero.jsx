@@ -1,146 +1,67 @@
-import { BadgeCheck, ArrowRight } from "lucide-react";
-import { Reveal, Counter } from "./utils";
+import { ArrowRight, Star } from "lucide-react";
+import { Reveal } from "./utils";
+import heroBg from "../assets/optimized/hero-bg.webp";
 
 function Hero() {
   return (
-    <section
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
-      style={{ background: "linear-gradient(155deg, #0a1628 0%, #0e2247 40%, #0a3d62 100%)" }}
-    >
-      {/* Subtle dot grid */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px)",
-          backgroundSize: "36px 36px",
-        }}
+    <section className="relative min-h-screen overflow-hidden bg-cyan-900 text-white">
+      <img
+        src={heroBg}
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover"
       />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,51,68,0.94)_0%,rgba(14,116,144,0.82)_48%,rgba(14,116,144,0.34)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_42%,rgba(34,211,238,0.22),transparent_32%),linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[length:auto,64px_64px,64px_64px]" />
 
-      {/* Glow blobs */}
-      <div
-        className="absolute top-0 left-0 w-[600px] h-[600px] rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(0,87,255,0.18) 0%, transparent 70%)",
-          top: "-150px",
-          left: "-150px",
-        }}
-      />
-      <div
-        className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(0,184,160,0.15) 0%, transparent 70%)",
-          bottom: "-100px",
-          right: "-100px",
-        }}
-      />
+      <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8 lg:pt-0">
+        <div className="w-full max-w-3xl py-4 sm:py-6">
+          <Reveal>
+            <div className="mb-6 sm:mb-5">
+              <span className="inline-flex max-w-full items-center gap-2 rounded-md border border-white bg-white px-3 py-1.5 text-[0.68rem] font-black uppercase tracking-[0.14em] text-[#007f8f] shadow-sm sm:text-xs sm:tracking-[0.18em]">
+                <Star size={14} fill="currentColor" /> Network of Excellence{" "}
+                <Star size={14} fill="currentColor" />
+              </span>
+              <h1 className="mt-4 sm:mt-3 max-w-3xl text-3xl font-black leading-[1.12] tracking-normal text-cyan-100 sm:text-5xl lg:text-6xl">
+                Industry academia collaboration
+              </h1>
+            </div>
+          </Reveal>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 text-center pt-24 pb-16">
-        {/* Pill badge */}
-        <Reveal>
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-8 text-xs font-bold tracking-widest uppercase"
-            style={{
-              border: "1px solid rgba(255,255,255,0.15)",
-              color: "#7dd3fc",
-              background: "rgba(255,255,255,0.06)",
-            }}
-          >
-            <BadgeCheck size={12} /> ISO 9001:2015 · MEA Licensed · IATA Compliant
-          </div>
-        </Reveal>
+          <Reveal delay={170}>
+            <p className="mt-6 max-w-xl text-sm leading-6 text-slate-200 sm:mt-6 sm:max-w-2xl sm:text-lg sm:leading-8">
+JIS Consultancy builds strong partnerships between educational institutions and industry leaders to develop skilled, future-ready professionals equipped to succeed in evolving global markets.            </p>
+          </Reveal>
 
-        <Reveal delay={80}>
-          <h1
-            className="font-black text-white leading-[1.05] mb-6"
-            style={{ fontSize: "clamp(3rem,7.5vw,5.8rem)", letterSpacing: "-0.03em" }}
-          >
-            Recruit.{" "}
-            <span
-              style={{
-                backgroundImage: "linear-gradient(90deg, #38bdf8, #00e5cc)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              Train.
-            </span>{" "}
-            Deploy.
-          </h1>
-        </Reveal>
-
-        <Reveal delay={160}>
-          <p
-            className="text-slate-300 font-light mb-4 mx-auto"
-            style={{
-              fontSize: "clamp(1.05rem,2.5vw,1.3rem)",
-              maxWidth: "580px",
-              lineHeight: 1.7,
-            }}
-          >
-            JIS Consultancy connects exceptional talent with world-class opportunities across 5 critical sectors — globally.
-          </p>
-          <p className="text-slate-500 text-sm tracking-widest uppercase mb-10">
-            Building Tomorrow's Workforce · Today
-          </p>
-        </Reveal>
-
-        <Reveal delay={240}>
-          <div className="flex flex-wrap gap-4 justify-center mb-16">
-            <button
-              onClick={() =>
-                document.getElementById("rtd-model")?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white transition-all duration-200 hover:scale-105 hover:shadow-2xl hover:shadow-teal-900/50"
-              style={{ background: "linear-gradient(135deg, #0d7b7b, #1a9d9d)" }}
-            >
-              Explore RTD Model <ArrowRight size={16} />
-            </button>
-            <button
-              onClick={() =>
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-white/90 hover:bg-white/10 transition-all duration-200"
-              style={{ border: "1px solid rgba(255,255,255,0.2)" }}
-            >
-              Partner With Us
-            </button>
-          </div>
-        </Reveal>
-
-        {/* Stats */}
-        <Reveal delay={320}>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
-            {[
-              { n: 5000, s: "+", label: "Professionals Placed" },
-              { n: 5, s: "", label: "Industry Sectors" },
-              { n: 30, s: "+", label: "Countries Served" },
-              { n: 98, s: "%", label: "Client Satisfaction" },
-            ].map(({ n, s, label }) => (
-              <div
-                key={label}
-                className="rounded-2xl px-4 py-5 text-center"
-                style={{
-                  background: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                }}
+          <Reveal delay={250}>
+            <div className="mt-8 flex flex-wrap gap-3 sm:mt-9">
+              <button
+                onClick={() =>
+                  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                className="inline-flex w-auto max-w-full items-center justify-center gap-2 rounded-md bg-cyan-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-600 sm:px-6 sm:py-3 sm:text-sm"
               >
-                <div className="text-2xl font-black text-white mb-1">
-                  <Counter target={n} suffix={s} />
-                </div>
-                <div className="text-xs text-slate-400">{label}</div>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </div>
+                Build Your Talent Pipeline <ArrowRight size={16} />
+              </button>
+              <button
+                onClick={() =>
+                  document.getElementById("operating-models")?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                className="inline-flex w-auto max-w-full items-center justify-center gap-2 rounded-md border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/15 sm:px-6 sm:py-3 sm:text-sm"
+              >
+                See How Our Model Works <ArrowRight size={16} />
+              </button>
+            </div>
+          </Reveal>
 
-      {/* Scroll hint */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-500 text-xs tracking-widest uppercase">
-        Scroll
-        <div
-          className="w-px h-8"
-          style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.3), transparent)" }}
-        />
+          <Reveal delay={330}>
+            <p className="mt-8 text-xs font-bold uppercase tracking-[0.14em] text-white/90 sm:mt-8 sm:text-sm sm:tracking-[0.18em]">
+              Building tomorrow's workforce
+            </p>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

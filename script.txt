@@ -1,0 +1,94 @@
+const SHEET_NAME = "Contact Leads";
+const NOTIFICATION_EMAIL = "info@jisconsultancy.com";
+
+function doPost(e) {
+  try {
+    const sheet = getOrCreateSheet_();
+    const data = e.parameter || {};
+
+    sheet.appendRow([
+      new Date(),
+      data.name || "",
+      data.email || "",
+      data.phone || "",
+      data.subject || "",
+      data.message || "",
+      data.source || "JIS Website",
+    ]);
+
+    sendNotification_(data);
+
+    return json_({
+      ok: true,
+      message: "Message saved",
+    });
+  } catch (error) {
+    return json_({
+      ok: false,
+      message: error.message,
+    });
+  }
+}
+
+function doGet() {
+  return json_({
+    ok: true,
+    message: "JIS contact endpoint is running",
+  });
+}
+
+function getOrCreateSheet_() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = spreadsheet.getSheetByName(SHEET_NAME);
+
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(SHEET_NAME);
+  }
+
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Timestamp",
+      "Name",
+      "Email",
+      "Phone",
+      "Subject",
+      "Message",
+      "Source",
+    ]);
+  }
+
+  return sheet;
+}
+
+function sendNotification_(data) {
+  const name = data.name || "";
+  const email = data.email || "";
+  const phone = data.phone || "";
+  const subject = data.subject || "New website enquiry";
+  const message = data.message || "";
+
+  const body = [
+    "New contact enquiry from JIS website",
+    "",
+    "Name: " + name,
+    "Email: " + email,
+    "Phone: " + phone,
+    "Subject: " + subject,
+    "",
+    "Message:",
+    message,
+  ].join("\n");
+
+  MailApp.sendEmail({
+    to: NOTIFICATION_EMAIL,
+    replyTo: email,
+    subject: "JIS Website Enquiry - " + subject,
+    body: body,
+  });
+}
+
+function json_(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}

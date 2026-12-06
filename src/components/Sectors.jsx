@@ -1,118 +1,65 @@
-import {
-  Plane,
-  ShieldCheck,
-  HeartPulse,
-  UtensilsCrossed,
-  HardHat,
-  Briefcase,
-  ArrowRight,
-} from "lucide-react";
+import { HardHat, HeartPulse, Plane, ShieldCheck, Ship, UtensilsCrossed, MapPin } from "lucide-react";
 import { Reveal } from "./utils";
+import aviationImg from "../assets/optimized/aviation.webp";
+import shippingImg from "../assets/optimized/shipping.webp";
+import healthImg from "../assets/optimized/health.webp";
+import hospitalityImg from "../assets/optimized/hospitality.webp";
+import safetyImg from "../assets/optimized/safety.webp";
+import tourismImg from "../assets/optimized/tourism.webp";
 
 function Sectors() {
   const sectors = [
-    {
-      Icon: Plane,
-      title: "Aviation",
-      color: "#0d7b7b",
-      bg: "#e6f5f5",
-      desc: "Pilots, cabin crew, ATC officers, ground handlers, and MRO technicians for global airlines and airports.",
-    },
-    {
-      Icon: ShieldCheck,
-      title: "Safety",
-      color: "#5a6370",
-      bg: "#f3f3f4",
-      desc: "HSE officers, safety auditors, fire safety specialists, and industrial safety personnel for high-risk operations.",
-    },
-    {
-      Icon: HeartPulse,
-      title: "Health",
-      color: "#1a9d9d",
-      bg: "#e6f5f5",
-      desc: "Nurses, allied health professionals, paramedics, and healthcare administrators for hospitals globally.",
-    },
-    {
-      Icon: UtensilsCrossed,
-      title: "Hospitality",
-      color: "#0d7b7b",
-      bg: "#e6f5f5",
-      desc: "Hotel management, F&B specialists, event planners, and guest experience pros for luxury brands worldwide.",
-    },
-    {
-      Icon: HardHat,
-      title: "Construction",
-      color: "#5a6370",
-      bg: "#f3f3f4",
-      desc: "Civil engineers, project managers, skilled technicians, and site supervisors for landmark infrastructure projects.",
-    },
+    { Icon: Plane, title: "Aviation", image: aviationImg, desc: "Cabin crew, airport operations, MRO technicians, ground staff, and customer-facing aviation roles." },
+    { Icon: Ship, title: "Shipping", image: shippingImg, desc: "Onshore Logistics & Operations, Corporate & Commercial, and Seafaring & Ship Management professionals." },
+    { Icon: ShieldCheck, title: "Safety", image: safetyImg, desc: "HSE officers, fire safety specialists, site safety supervisors, and compliance-ready teams." },
+    { Icon: HeartPulse, title: "Health", image: healthImg, desc: "Nurses, allied health staff, caregivers, paramedics, and hospital operations talent." },
+    { Icon: UtensilsCrossed, title: "Hospitality", image: hospitalityImg, desc: "F&B, front office, housekeeping, guest experience, and hotel operations professionals." },
+    { Icon: MapPin, title: "Tourism", image: tourismImg, desc: "Tour guides, travel consultants, hospitality coordinators, customer service, and booking specialists." },
   ];
 
   return (
-    <section id="sectors" className="py-28" style={{ background: "#f8fafc" }}>
-      <div className="max-w-7xl mx-auto px-6">
-        <Reveal className="text-center mb-20">
-          <span
-            className="inline-block text-xs font-bold tracking-widest uppercase mb-4 px-3 py-1.5 rounded-full"
-            style={{ color: "#0d7b7b", background: "#e6f5f5" }}
-          >
-            Industries We Serve
-          </span>
-          <h2
-            className="font-black text-slate-900 mb-4"
-            style={{ fontSize: "clamp(2rem,5vw,3.2rem)", letterSpacing: "-0.02em" }}
-          >
-            Five Core Sectors
+    <section
+      id="sectors"
+      className="border-y border-cyan-100 bg-white bg-[linear-gradient(to_right,rgba(8,145,178,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(8,145,178,0.055)_1px,transparent_1px)] bg-[size:52px_52px] py-16 sm:py-20 lg:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <Reveal className="max-w-3xl">
+          <p className="text-mdx font-bold uppercase tracking-[0.18em] text-cyan-900">
+            Sectors
+          </p>
+          <h2 className="mt-4 text-3xl font-black leading-tight tracking-normal text-cyan-900 sm:text-4xl lg:text-5xl">
+            Building Talent Pipelines for Growing Industries
           </h2>
-          <p className="text-slate-500 max-w-xl mx-auto text-lg">
-            Deep vertical expertise across the industries that power the global economy.
+          <p className="mt-5 text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+            Every sector requires different screening, training, compliance, and onboarding. JIS
+            builds role-ready cohorts for operational environments where quality matters from day one.
           </p>
         </Reveal>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sectors.map((s, i) => (
-            <Reveal key={s.title} delay={i * 90}>
-              <div className="group bg-white rounded-2xl p-7 border border-slate-100 hover:shadow-lg hover:shadow-slate-100 hover:-translate-y-1 transition-all duration-300 cursor-default h-full">
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
-                  style={{ background: s.bg }}
-                >
-                  <s.Icon size={22} style={{ color: s.color }} strokeWidth={1.8} />
+        <div className="mt-10 grid gap-5 sm:mt-12 md:grid-cols-2 lg:grid-cols-3">
+          {sectors.map((sector, index) => (
+            <Reveal key={sector.title} delay={index * 80}>
+              <article className="group flex h-full flex-col overflow-hidden border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/80">
+                <div className="relative h-52 overflow-hidden">
+                  <img
+                    src={sector.image}
+                    alt={`${sector.title} workforce`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-cyan-950/70 to-transparent" />
+                  <div className="absolute bottom-4 left-4 flex h-11 w-11 items-center justify-center rounded-md bg-white text-cyan-900">
+                    <sector.Icon size={23} />
+                  </div>
                 </div>
-                <h3 className="font-black text-slate-900 text-lg mb-2">{s.title}</h3>
-                <div
-                  className="w-8 h-0.5 rounded mb-3 transition-all duration-300 group-hover:w-14"
-                  style={{ background: s.color }}
-                />
-                <p className="text-slate-500 text-sm leading-relaxed">{s.desc}</p>
-              </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-2xl font-black text-cyan-900">{sector.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">{sector.desc}</p>
+                </div>
+              </article>
             </Reveal>
           ))}
-
-          {/* CTA card */}
-          <Reveal delay={450}>
-            <div
-              className="rounded-2xl p-7 h-full flex flex-col justify-between cursor-pointer group hover:scale-[1.02] transition-all duration-300"
-              style={{ background: "linear-gradient(135deg, #0d7b7b, #1a9d9d)" }}
-              onClick={() =>
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
-              }
-            >
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-5">
-                  <Briefcase size={22} className="text-white" strokeWidth={1.8} />
-                </div>
-                <p className="text-blue-100 text-xs font-bold tracking-widest uppercase mb-3">
-                  Custom Solutions
-                </p>
-                <h3 className="font-black text-white text-xl mb-2">Need a different industry?</h3>
-                <p className="text-blue-100 text-sm">We tailor workforce solutions for niche verticals too.</p>
-              </div>
-              <div className="mt-8 flex items-center gap-2 text-white text-sm font-semibold group-hover:gap-3 transition-all">
-                Talk to us <ArrowRight size={16} />
-              </div>
-            </div>
-          </Reveal>
         </div>
       </div>
     </section>
