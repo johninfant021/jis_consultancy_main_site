@@ -4,7 +4,6 @@
 
 ### 1. **Meta Tags** (Added to index.html)
 - ✅ Meta Description: Comprehensive description of JIS Consultancy services
-- ✅ Meta Keywords: Relevant keywords for search engines
 - ✅ Author Tag: Company name
 - ✅ Robots Tag: Allows indexing and following
 - ✅ Language Tag: English specified
@@ -90,8 +89,6 @@
 ## 📊 Sectors Covered for SEO
 
 - Aviation professionals and jobs
-- Shipping and logistics careers
-- Safety and compliance professionals
 - Healthcare and medical staff
 - Hospitality industry positions
 - Tourism and travel careers

@@ -9,6 +9,7 @@ import Services from "./components/Services";
 import About from "./components/About";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import PrivacyNotice from "./components/PrivacyNotice";
 
 export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -31,6 +32,7 @@ export default function App() {
       <Sectors />
       <Contact />
       <Footer />
+      <PrivacyNotice />
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

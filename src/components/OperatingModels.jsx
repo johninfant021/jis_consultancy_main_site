@@ -25,9 +25,9 @@ function OperatingModels() {
               <p className="text-xs font-black uppercase tracking-[0.24em] text-cyan-50 sm:text-sm">
                 Operating framework
               </p>
-              <h2 className="mt-5 max-w-3xl text-3xl font-black leading-tight tracking-normal text-white sm:text-4xl lg:text-4xl xl:text-5xl">
+              <h3 className="mt-5 max-w-3xl text-3xl font-black leading-tight tracking-normal text-white sm:text-4xl lg:text-4xl xl:text-5xl">
                 Academic and industry partnership pathways.
-              </h2>
+              </h3>
               <p className="mt-6 max-w-4xl text-base leading-7 text-cyan-50/90 sm:text-lg sm:leading-8 lg:text-base lg:leading-7 xl:text-lg xl:leading-8">
                 Our operating model connects institutional strengths with employer needs through
                 structured collaboration opportunities and workforce-focused outcomes.

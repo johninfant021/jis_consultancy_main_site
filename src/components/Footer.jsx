@@ -15,11 +15,12 @@ function Footer() {
         { label: "About", id: "about" },
         { label: "Services", id: "services" },
         { label: "Operating Models", id: "operating-models" },
+        { label: "RTD Model", id: "rtd-model" },
         { label: "Sectors", id: "sectors" },
         { label: "Contact", id: "contact" },
       ],
     },
-    { title: "Sectors", links: ["Aviation", "Safety", "Health", "Hospitality", "Tourism"] },
+    { title: "Sectors", links: ["Aviation", "Health", "Hospitality", "Tourism"] },
   ];
 
   return (
@@ -54,9 +55,8 @@ JIS creates a connected ecosystem where talent is identified, trained, and deplo
             <div className={column.title === "Sectors" ? "hidden sm:block" : ""}>
               <h3 className="text-sm font-extrabold uppercase tracking-[0.16em] text-cyan-900">{column.title}</h3>
               <ul className="mt-5 space-y-3">
-                {column.links.map((link, linkIndex) => (
-                  <Reveal key={column.title === "Company" ? link.id : link} delay={linkIndex * 40}>
-                  <li>
+                {column.links.map((link) => (
+                  <li key={column.title === "Company" ? link.id : link}>
                     {column.title === "Company" ? (
                       <button
                         onClick={() => scroll(link.id)}
@@ -68,7 +68,6 @@ JIS creates a connected ecosystem where talent is identified, trained, and deplo
                       <span className="text-sm text-slate-600">{link}</span>
                     )}
                   </li>
-                  </Reveal>
                 ))}
               </ul>
             </div>
@@ -84,8 +83,12 @@ JIS creates a connected ecosystem where talent is identified, trained, and deplo
                 { label: "Instagram", Icon: InstagramIcon, href: "https://instagram.com/jisconsultancy" },
               ].map(({ label, Icon, href }) => (
                 <li key={label}>
-                  <a href={href} className="inline-flex items-center gap-2 text-sm text-slate-600 transition hover:text-cyan-900 cursor-pointer">
-                    <Icon size={14} /> {label}
+                  <a
+                    href={href}
+                    {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="inline-flex items-center gap-2 text-sm text-slate-600 transition hover:text-cyan-900 cursor-pointer"
+                  >
+                    <Icon size={14} aria-hidden="true" /> {label}
                   </a>
                 </li>
               ))}
@@ -100,9 +103,7 @@ JIS creates a connected ecosystem where talent is identified, trained, and deplo
         <div className="mt-10 flex min-w-0 flex-col gap-4 pt-6 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
           <p>Copyright 2026 JIS Consultancy. All rights reserved.</p>
           <div className="flex flex-wrap gap-5">
-            <button type="button" className="text-left transition hover:text-cyan-900 cursor-pointer">Privacy Policy</button>
-            <button type="button" className="text-left transition hover:text-cyan-900 cursor-pointer">Terms</button>
-            <button type="button" className="text-left transition hover:text-cyan-900 cursor-pointer">Cookies</button>
+            <a href="#privacy" className="transition hover:text-cyan-900">Privacy Policy</a>
           </div>
         </div>
         </Reveal>

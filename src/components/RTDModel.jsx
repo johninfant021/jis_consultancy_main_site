@@ -71,7 +71,7 @@ function RTDModel() {
               <div className="flex flex-col justify-between bg-cyan-900 p-5 text-white sm:p-7">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-white">
-                    Operating framework
+                    The RTD model
                   </p>
                   <h3 className="mt-4 text-2xl font-black leading-tight sm:text-3xl">
                     One Vision. Three Strategic Stages.
@@ -143,7 +143,7 @@ function RTDModel() {
               <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
                 <div>
                   <p className="inline-flex border border-cyan-300/30 bg-white/10 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
-                    Operating Framework
+                    Training programmes
                   </p>
                   <h3 className="mt-5 max-w-xl text-3xl font-black leading-tight tracking-normal sm:text-4xl">
                     Two training pathways for global and domestic workforce needs.
