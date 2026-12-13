@@ -17,25 +17,6 @@ export const InstagramIcon = ({ size = 16, ...props }) => (
   </svg>
 );
 
-export const FacebookIcon = ({ size = 16, ...props }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...props}>
-    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-  </svg>
-);
-
-export const TwitterIcon = ({ size = 16, ...props }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...props}>
-    <path
-      d="M4 4l16 16M4 20L20 4"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <path d="M2 3h6.5L21 21h-6.5L2 3z" />
-  </svg>
-);
-
 export function useInView(threshold = 0.12) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
@@ -59,36 +40,6 @@ export function useInView(threshold = 0.12) {
   }, [threshold]);
 
   return [ref, inView];
-}
-
-export function Counter({ target, suffix = "", duration = 1800 }) {
-  const [count, setCount] = useState(0);
-  const [ref, inView] = useInView(0.3);
-
-  useEffect(() => {
-    if (!inView) return undefined;
-
-    let start = 0;
-    const step = Math.ceil(target / (duration / 16));
-    const timer = setInterval(() => {
-      start += step;
-      if (start >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(start);
-      }
-    }, 16);
-
-    return () => clearInterval(timer);
-  }, [duration, inView, target]);
-
-  return (
-    <span ref={ref}>
-      {count.toLocaleString()}
-      {suffix}
-    </span>
-  );
 }
 
 export function Reveal({ children, delay = 0, className = "", direction = "up" }) {

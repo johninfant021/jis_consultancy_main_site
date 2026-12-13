@@ -99,7 +99,7 @@ function RTDModel() {
                     className="relative flex min-h-0 flex-col border-b border-slate-200 p-4 sm:p-6 md:min-h-[18rem] md:border-b-0 md:border-r md:last:border-r-0"
                   >
                     <div className="flex items-start justify-between gap-4">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-cyan-50 text-cyan-900 sm:h-12 sm:w-12">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-cyan-900 text-white sm:h-12 sm:w-12">
                         <Icon size={21} className="sm:h-[23px] sm:w-[23px]" />
                       </div>
                       <span className="text-3xl font-black leading-none text-cyan-100 sm:text-4xl">{num}</span>

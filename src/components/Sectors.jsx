@@ -20,7 +20,7 @@ function Sectors() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal className="max-w-3xl">
-          <p className="text-mdx font-bold uppercase tracking-[0.18em] text-cyan-900">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-cyan-900">
             Sectors
           </p>
           <h2 className="mt-4 text-3xl font-black leading-tight tracking-normal text-cyan-900 sm:text-4xl lg:text-5xl">
