@@ -1,32 +1,76 @@
+// Google Apps Script backend for the JIS website contact form.
+// After editing, redeploy: Deploy > Manage deployments > edit the existing
+// deployment > Version: New version, so the /exec URL stays the same.
+
 const SHEET_NAME = "Contact Leads";
 const NOTIFICATION_EMAIL = "info@jisconsultancy.com";
 
+const LIMITS = {
+  name: 100,
+  email: 254,
+  phone: 16,
+  subject: 150,
+  message: 3000,
+  source: 50,
+};
+
+// Throttles (Apps Script cannot see the sender's IP address).
+const MAX_PER_EMAIL_PER_HOUR = 3;
+const MAX_TOTAL_PER_HOUR = 30;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function doPost(e) {
   try {
-    const sheet = getOrCreateSheet_();
-    const data = e.parameter || {};
+    const raw = (e && e.parameter) || {};
 
-    sheet.appendRow([
-      new Date(),
-      data.name || "",
-      data.email || "",
-      data.phone || "",
-      data.subject || "",
-      data.message || "",
-      data.source || "JIS Website",
-    ]);
+    // Honeypot: real visitors never see or fill the "website" field.
+    // Pretend success so bots get no signal.
+    if (raw.website) {
+      return json_({ ok: true, message: "Message saved" });
+    }
+
+    const data = {
+      name: clean_(raw.name, LIMITS.name),
+      email: clean_(raw.email, LIMITS.email).toLowerCase(),
+      phone: clean_(raw.phone, LIMITS.phone),
+      subject: clean_(raw.subject, LIMITS.subject),
+      message: clean_(raw.message, LIMITS.message, true),
+      source: clean_(raw.source, LIMITS.source) || "JIS Website",
+    };
+
+    const problem = validate_(data);
+    if (problem) {
+      return json_({ ok: false, message: problem });
+    }
+
+    if (!allowSubmission_(data.email)) {
+      return json_({ ok: false, message: "Too many messages. Please try again later or email us directly." });
+    }
+
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const sheet = getOrCreateSheet_();
+      sheet.appendRow([
+        new Date(),
+        sheetSafe_(data.name),
+        sheetSafe_(data.email),
+        sheetSafe_(data.phone),
+        sheetSafe_(data.subject),
+        sheetSafe_(data.message),
+        sheetSafe_(data.source),
+      ]);
+    } finally {
+      lock.releaseLock();
+    }
 
     sendNotification_(data);
 
-    return json_({
-      ok: true,
-      message: "Message saved",
-    });
+    return json_({ ok: true, message: "Message saved" });
   } catch (error) {
-    return json_({
-      ok: false,
-      message: error.message,
-    });
+    console.error(error);
+    return json_({ ok: false, message: "Unable to save message" });
   }
 }
 
@@ -35,6 +79,46 @@ function doGet() {
     ok: true,
     message: "JIS contact endpoint is running",
   });
+}
+
+function clean_(value, maxLength, multiline) {
+  let text = String(value == null ? "" : value);
+  // Drop control characters; keep newlines only where they are expected.
+  text = multiline
+    ? text.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, "")
+    : text.replace(/[\u0000-\u001F\u007F]/g, " ");
+  return text.trim().slice(0, maxLength);
+}
+
+function validate_(data) {
+  if (!data.name) return "Full name is required";
+  if (!data.email || !EMAIL_PATTERN.test(data.email)) return "A valid email address is required";
+  if (data.phone.replace(/\D/g, "").length < 10) return "A valid phone number is required";
+  if (!data.subject) return "Subject is required";
+  if (!data.message) return "Message is required";
+  return "";
+}
+
+// Stops a value from being read as a spreadsheet formula (=, +, -, @).
+// The leading apostrophe is hidden by Sheets and keeps the value as text.
+function sheetSafe_(value) {
+  return /^[=+\-@]/.test(value) ? "'" + value : value;
+}
+
+function allowSubmission_(email) {
+  const cache = CacheService.getScriptCache();
+  const emailKey = "email:" + email;
+  const totalKey = "total";
+
+  const emailCount = Number(cache.get(emailKey) || 0);
+  const totalCount = Number(cache.get(totalKey) || 0);
+  if (emailCount >= MAX_PER_EMAIL_PER_HOUR || totalCount >= MAX_TOTAL_PER_HOUR) {
+    return false;
+  }
+
+  cache.put(emailKey, String(emailCount + 1), 3600);
+  cache.put(totalKey, String(totalCount + 1), 3600);
+  return true;
 }
 
 function getOrCreateSheet_() {
@@ -61,27 +145,23 @@ function getOrCreateSheet_() {
 }
 
 function sendNotification_(data) {
-  const name = data.name || "";
-  const email = data.email || "";
-  const phone = data.phone || "";
   const subject = data.subject || "New website enquiry";
-  const message = data.message || "";
 
   const body = [
     "New contact enquiry from JIS website",
     "",
-    "Name: " + name,
-    "Email: " + email,
-    "Phone: " + phone,
+    "Name: " + data.name,
+    "Email: " + data.email,
+    "Phone: " + data.phone,
     "Subject: " + subject,
     "",
     "Message:",
-    message,
+    data.message,
   ].join("\n");
 
   MailApp.sendEmail({
     to: NOTIFICATION_EMAIL,
-    replyTo: email,
+    replyTo: data.email,
     subject: "JIS Website Enquiry - " + subject,
     body: body,
   });

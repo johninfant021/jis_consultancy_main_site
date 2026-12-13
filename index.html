@@ -2,96 +2,91 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/src/assets/optimized/Jis%20logo.webp" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
+
     <!-- SEO Meta Tags -->
     <title>JIS Consultancy | Recruit, Train & Deploy Industry-Ready Professionals</title>
-    <meta name="description" content="JIS Consultancy specializes in identifying, training, and deploying skilled professionals across aviation, shipping, safety, health, hospitality, and tourism sectors. Industry-academia collaboration for workforce excellence." />
-    <meta name="keywords" content="recruitment, training, workforce development, professional development, aviation jobs, shipping careers, safety professionals, health workers, hospitality staff, tourism careers, RTD model" />
+    <meta name="description" content="JIS Consultancy specializes in identifying, training, and deploying skilled professionals across aviation, health, hospitality, and tourism sectors. Industry-academia collaboration for workforce excellence." />
     <meta name="author" content="JIS Consultancy" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    
+    <meta name="theme-color" content="#164e63" />
+    <link rel="canonical" href="https://jisconsultancy.com/" />
+
     <!-- Open Graph / Social Media Tags -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jisconsultancy.com/" />
     <meta property="og:title" content="JIS Consultancy | Recruit, Train & Deploy Industry-Ready Professionals" />
     <meta property="og:description" content="Building talent pipelines for growing industries through industry-academia collaboration and innovative training models." />
-    <meta property="og:image" content="https://jisconsultancy.com/src/assets/optimized/hero-bg.webp" />
+    <meta property="og:image" content="https://jisconsultancy.com/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="JIS Consultancy - industry academia collaboration" />
     <meta property="og:site_name" content="JIS Consultancy" />
-    
+    <meta property="og:locale" content="en_IN" />
+
     <!-- Twitter Card Tags -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://jisconsultancy.com/" />
-    <meta property="twitter:title" content="JIS Consultancy | Industry-Ready Professional Training" />
-    <meta property="twitter:description" content="Recruit, Train and Deploy industry-ready professionals across multiple sectors" />
-    <meta property="twitter:image" content="https://jisconsultancy.com/src/assets/optimized/hero-bg.webp" />
-    
-    <!-- Additional SEO Tags -->
-    <link rel="canonical" href="https://jisconsultancy.com/" />
-    <meta name="language" content="English" />
-    <meta name="revisit-after" content="7 days" />
-    
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JIS Consultancy | Industry-Ready Professional Training" />
+    <meta name="twitter:description" content="Recruit, Train and Deploy industry-ready professionals across multiple sectors" />
+    <meta name="twitter:image" content="https://jisconsultancy.com/og-image.jpg" />
+
     <!-- Google Site Verification (add your verification code) -->
     <!-- <meta name="google-site-verification" content="your_verification_code_here" /> -->
-    
-    <!-- Preconnect to External Resources -->
+
+    <!-- Fonts: only the Poppins weights the site uses (400, 600, 700, 800, 900) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
     <!-- Structured Data (JSON-LD Schema) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
+      "@id": "https://jisconsultancy.com/#organization",
       "name": "JIS Consultancy",
-      "url": "https://jisconsultancy.com",
-      "logo": "https://jisconsultancy.com/src/assets/optimized/Jis%20logo.webp",
+      "url": "https://jisconsultancy.com/",
+      "logo": "https://jisconsultancy.com/logo.png",
+      "image": "https://jisconsultancy.com/og-image.jpg",
       "description": "Industry-academia collaboration for identifying, training, and deploying skilled professionals",
+      "email": "info@jisconsultancy.com",
+      "telephone": "+91-87543-22109",
       "sameAs": [
         "https://linkedin.com/company/jis-consultancy",
         "https://instagram.com/jisconsultancy"
       ],
       "contactPoint": {
         "@type": "ContactPoint",
-        "contactType": "Customer Support",
-        "email": "info@jisconsultancy.com"
+        "contactType": "customer support",
+        "email": "info@jisconsultancy.com",
+        "telephone": "+91-87543-22109",
+        "availableLanguage": ["English"]
       },
       "address": {
         "@type": "PostalAddress",
+        "streetAddress": "No 7, Karanaipuducherry, Urapakkam",
+        "addressLocality": "Chennai",
+        "addressRegion": "Tamil Nadu",
         "addressCountry": "IN"
       }
     }
     </script>
-    
-    <!-- Service Schema -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Service",
       "name": "Professional Recruitment & Training",
       "description": "RTD Model - Recruit, Train, and Deploy industry-ready professionals",
-      "provider": {
-        "@type": "Organization",
-        "name": "JIS Consultancy"
-      },
-      "areaServed": [
-        {
-          "@type": "City",
-          "name": "All Industries"
-        }
-      ],
-      "serviceType": [
-        "Recruitment",
-        "Training",
-        "Deployment"
-      ]
+      "provider": { "@id": "https://jisconsultancy.com/#organization" },
+      "serviceType": ["Recruitment", "Training", "Deployment"]
     }
     </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

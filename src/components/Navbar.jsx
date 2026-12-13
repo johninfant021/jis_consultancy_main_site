@@ -17,6 +17,7 @@ function Navbar() {
     { label: "About", id: "about" },
     { label: "Services", id: "services" },
     { label: "Operating Models", id: "operating-models" },
+    { label: "RTD Model", id: "rtd-model" },
     { label: "Sectors", id: "sectors" },
   ];
 
@@ -50,12 +51,12 @@ function Navbar() {
           />
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 lg:flex">
           {links.map(({ label, id }) => (
             <li key={id}>
               <button
                 onClick={() => scroll(id)}
-                className="rounded-md px-3 py-2 text-base font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-cyan-900"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-base font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-cyan-900"
               >
                 {label}
               </button>
@@ -65,14 +66,14 @@ function Navbar() {
 
         <button
           onClick={() => scroll("contact")}
-          className="hidden items-center gap-2 rounded-md bg-cyan-800 px-5 py-2.5 text-base font-bold text-white transition hover:bg-cyan-700 md:inline-flex"
+          className="hidden items-center gap-2 whitespace-nowrap rounded-md bg-cyan-800 px-5 py-2.5 text-base font-bold text-white transition hover:bg-cyan-700 lg:inline-flex"
         >
           Partner With Us <ArrowRight size={16} />
         </button>
 
         <button
           onClick={() => setMenuOpen((value) => !value)}
-          className="rounded-md border border-slate-200 p-2 text-cyan-900 md:hidden"
+          className="rounded-md border border-slate-200 p-2 text-cyan-900 lg:hidden"
           aria-label="Toggle navigation"
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
@@ -82,7 +83,7 @@ function Navbar() {
       </div>
 
       {menuOpen && (
-        <div id="mobile-navigation" className="border-t border-cyan-100 bg-[#e9fbfb] px-6 py-4 md:hidden">
+        <div id="mobile-navigation" className="border-t border-cyan-100 bg-[#e9fbfb] px-6 py-4 lg:hidden">
           {links.map(({ label, id }) => (
             <button
               key={id}

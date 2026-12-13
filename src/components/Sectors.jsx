@@ -1,17 +1,13 @@
-import { HardHat, HeartPulse, Plane, ShieldCheck, Ship, UtensilsCrossed, MapPin } from "lucide-react";
+import { HeartPulse, Plane, UtensilsCrossed, MapPin } from "lucide-react";
 import { Reveal } from "./utils";
 import aviationImg from "../assets/optimized/aviation.webp";
-import shippingImg from "../assets/optimized/shipping.webp";
 import healthImg from "../assets/optimized/health.webp";
 import hospitalityImg from "../assets/optimized/hospitality.webp";
-import safetyImg from "../assets/optimized/safety.webp";
 import tourismImg from "../assets/optimized/tourism.webp";
 
 function Sectors() {
   const sectors = [
     { Icon: Plane, title: "Aviation", image: aviationImg, desc: "Cabin crew, airport operations, MRO technicians, ground staff, and customer-facing aviation roles." },
-    { Icon: Ship, title: "Shipping", image: shippingImg, desc: "Onshore Logistics & Operations, Corporate & Commercial, and Seafaring & Ship Management professionals." },
-    { Icon: ShieldCheck, title: "Safety", image: safetyImg, desc: "HSE officers, fire safety specialists, site safety supervisors, and compliance-ready teams." },
     { Icon: HeartPulse, title: "Health", image: healthImg, desc: "Nurses, allied health staff, caregivers, paramedics, and hospital operations talent." },
     { Icon: UtensilsCrossed, title: "Hospitality", image: hospitalityImg, desc: "F&B, front office, housekeeping, guest experience, and hotel operations professionals." },
     { Icon: MapPin, title: "Tourism", image: tourismImg, desc: "Tour guides, travel consultants, hospitality coordinators, customer service, and booking specialists." },
@@ -36,7 +32,7 @@ function Sectors() {
           </p>
         </Reveal>
 
-        <div className="mt-10 grid gap-5 sm:mt-12 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-5 sm:mt-12 md:grid-cols-2 xl:grid-cols-4">
           {sectors.map((sector, index) => (
             <Reveal key={sector.title} delay={index * 80}>
               <article className="group flex h-full flex-col overflow-hidden border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/80">
