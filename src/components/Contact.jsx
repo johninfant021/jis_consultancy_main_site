@@ -1,9 +1,7 @@
 import { useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { InstagramIcon, LinkedinIcon, Reveal } from "./utils";
-
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyP35cjnSt1i3QJxEUOW57r6_2Nv6_LNKYyeXKl9c48y9QDIrDo2bXBEgkefrrkac1Q-g/exec";
-const CONTACT_EMAIL = "info@jisconsultancy.com";
+import { CONTACT_EMAIL, EMAIL_PATTERN, cleanPhone, hasEnoughPhoneDigits, submitEnquiry } from "../lib/enquiry";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", subject: "", message: "" };
 
@@ -39,9 +37,9 @@ function Contact() {
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = "Full name is required";
     if (!form.email.trim()) nextErrors.email = "Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) nextErrors.email = "Enter a valid email address";
+    else if (!EMAIL_PATTERN.test(form.email.trim())) nextErrors.email = "Enter a valid email address";
     if (!form.phone.trim()) nextErrors.phone = "Phone number is required";
-    else if (form.phone.replace(/\D/g, "").length < 10) nextErrors.phone = "Phone number must have at least 10 digits";
+    else if (!hasEnoughPhoneDigits(form.phone)) nextErrors.phone = "Phone number must have at least 10 digits";
     if (!form.subject.trim()) nextErrors.subject = "Subject is required";
     if (!form.message.trim()) nextErrors.message = "Message is required";
     return nextErrors;
@@ -62,17 +60,7 @@ function Contact() {
     setSubmitting(true);
     setErrors({});
     try {
-      const payload = new URLSearchParams();
-      Object.entries(form).forEach(([key, value]) => payload.append(key, value.trim()));
-      payload.append("website", honeypot);
-      payload.append("source", "JIS Website");
-
-      // A URL-encoded body keeps this a "simple" CORS request (no preflight),
-      // and Apps Script returns a readable JSON response we can check.
-      const response = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", body: payload });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.ok) throw new Error(result?.message || `HTTP ${response.status}`);
-
+      await submitEnquiry({ ...form, website: honeypot, source: "JIS Website" });
       setSent(true);
     } catch {
       setErrors({
@@ -85,9 +73,7 @@ function Contact() {
 
   const update = (name, value) => {
     // For phone field, only allow digits and a leading + symbol
-    if (name === "phone") {
-      value = value.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
-    }
+    if (name === "phone") value = cleanPhone(value);
     setForm((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: "" }));
   };

@@ -1,174 +1,268 @@
-// Google Apps Script backend for the JIS website contact form.
-// After editing, redeploy: Deploy > Manage deployments > edit the existing
-// deployment > Version: New version, so the /exec URL stays the same.
+/**
+ * JIS Consultancy – website enquiry backend (Google Apps Script, V8 runtime)
+ *
+ * Receives the Contact form and the Aviation enquiry form from
+ * jisconsultancy.com, saves each one as a row in the "Contact Leads" sheet
+ * and emails a notification.
+ *
+ * Update an existing deployment (keeps the same /exec URL the website uses):
+ *   1. Paste this whole file over Code.gs and click Save.
+ *   2. Run setupSheet once (select it in the toolbar, click Run, allow access).
+ *   3. Deploy > Manage deployments > pencil (Edit) on the current deployment
+ *      > Version: "New version" > Deploy.
+ *   Do NOT use "New deployment": that creates a different URL.
+ */
 
-const SHEET_NAME = "Contact Leads";
-const NOTIFICATION_EMAIL = "info@jisconsultancy.com";
+const CONFIG = Object.freeze({
+  SHEET_NAME: "Contact Leads",
+  NOTIFICATION_EMAIL: "johninfant021@gmail.com", // more than one: "a@x.com,b@y.com"
+  MAX_PER_EMAIL_PER_HOUR: 3, // same visitor email
+  MAX_TOTAL_PER_HOUR: 30, // all visitors together (Apps Script can't see IP addresses)
+});
 
-const LIMITS = {
-  name: 100,
-  email: 254,
-  phone: 16,
-  subject: 150,
-  message: 3000,
-  source: 50,
-};
-
-// Throttles (Apps Script cannot see the sender's IP address).
-const MAX_PER_EMAIL_PER_HOUR = 3;
-const MAX_TOTAL_PER_HOUR = 30;
+// Sheet columns, matched by header text. Missing headers are added to the
+// right automatically, so an existing sheet keeps its old rows and layout.
+const COLUMNS = Object.freeze([
+  { key: "timestamp", header: "Timestamp" },
+  { key: "name", header: "Name", max: 100, required: "Name is required" },
+  { key: "email", header: "Email", max: 254, required: "Email is required" },
+  { key: "phone", header: "Phone", max: 16, required: "Phone number is required" },
+  { key: "subject", header: "Subject", max: 150, required: "Subject is required" },
+  { key: "message", header: "Message", max: 3000, multiline: true, required: "Message is required" },
+  { key: "source", header: "Source", max: 50 },
+  { key: "programme", header: "Programme", max: 80 },
+  { key: "area", header: "Area / Locality", max: 100 },
+  { key: "city", header: "City", max: 60 },
+  { key: "mode", header: "Training Mode", max: 40 },
+  { key: "status", header: "Status" },
+]);
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// ---------------------------------------------------------------- endpoints
 
 function doPost(e) {
   try {
     const raw = (e && e.parameter) || {};
 
-    // Honeypot: real visitors never see or fill the "website" field.
-    // Pretend success so bots get no signal.
-    if (raw.website) {
-      return json_({ ok: true, message: "Message saved" });
-    }
+    // Honeypot: real visitors never see the "website" field. Report success
+    // so bots get no signal, but save and send nothing.
+    if (raw.website) return json_({ ok: true, message: "Message saved" });
 
-    const data = {
-      name: clean_(raw.name, LIMITS.name),
-      email: clean_(raw.email, LIMITS.email).toLowerCase(),
-      phone: clean_(raw.phone, LIMITS.phone),
-      subject: clean_(raw.subject, LIMITS.subject),
-      message: clean_(raw.message, LIMITS.message, true),
-      source: clean_(raw.source, LIMITS.source) || "JIS Website",
-    };
+    const lead = cleanLead_(raw);
 
-    const problem = validate_(data);
-    if (problem) {
-      return json_({ ok: false, message: problem });
-    }
+    const problem = validate_(lead);
+    if (problem) return json_({ ok: false, message: problem });
 
-    if (!allowSubmission_(data.email)) {
+    if (!withinRateLimit_(lead.email)) {
       return json_({ ok: false, message: "Too many messages. Please try again later or email us directly." });
     }
 
-    const lock = LockService.getScriptLock();
-    lock.waitLock(10000);
-    try {
-      const sheet = getOrCreateSheet_();
-      sheet.appendRow([
-        new Date(),
-        sheetSafe_(data.name),
-        sheetSafe_(data.email),
-        sheetSafe_(data.phone),
-        sheetSafe_(data.subject),
-        sheetSafe_(data.message),
-        sheetSafe_(data.source),
-      ]);
-    } finally {
-      lock.releaseLock();
-    }
-
-    sendNotification_(data);
+    saveLead_(lead);
+    notify_(lead);
 
     return json_({ ok: true, message: "Message saved" });
   } catch (error) {
-    console.error(error);
+    console.error("doPost failed", error);
     return json_({ ok: false, message: "Unable to save message" });
   }
 }
 
 function doGet() {
-  return json_({
-    ok: true,
-    message: "JIS contact endpoint is running",
-  });
+  return json_({ ok: true, message: "JIS contact endpoint is running" });
 }
 
-function clean_(value, maxLength, multiline) {
-  let text = String(value == null ? "" : value);
-  // Drop control characters; keep newlines only where they are expected.
+// ------------------------------------------------------------ data handling
+
+function cleanLead_(raw) {
+  const lead = {};
+  for (const { key, max, multiline } of COLUMNS) {
+    if (!max) continue;
+    lead[key] = clean_(raw[key], max, multiline);
+  }
+  lead.email = lead.email.toLowerCase();
+  if (!lead.source) lead.source = "JIS Website";
+  lead.timestamp = new Date();
+  lead.status = "New";
+  return lead;
+}
+
+function clean_(value, maxLength, multiline = false) {
+  let text = value == null ? "" : String(value);
   text = multiline
     ? text.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, "")
     : text.replace(/[\u0000-\u001F\u007F]/g, " ");
   return text.trim().slice(0, maxLength);
 }
 
-function validate_(data) {
-  if (!data.name) return "Full name is required";
-  if (!data.email || !EMAIL_PATTERN.test(data.email)) return "A valid email address is required";
-  if (data.phone.replace(/\D/g, "").length < 10) return "A valid phone number is required";
-  if (!data.subject) return "Subject is required";
-  if (!data.message) return "Message is required";
+function validate_(lead) {
+  const missing = COLUMNS.find(({ key, required }) => required && !lead[key]);
+  if (missing) return missing.required;
+  if (!EMAIL_PATTERN.test(lead.email)) return "A valid email address is required";
+  if (lead.phone.replace(/\D/g, "").length < 10) return "A valid phone number is required";
   return "";
 }
 
-// Stops a value from being read as a spreadsheet formula (=, +, -, @).
-// The leading apostrophe is hidden by Sheets and keeps the value as text.
+// Stops a value being run as a spreadsheet formula (=, +, -, @). Sheets hides
+// the leading apostrophe and shows the value as plain text.
 function sheetSafe_(value) {
-  return /^[=+\-@]/.test(value) ? "'" + value : value;
+  return typeof value === "string" && /^[=+\-@]/.test(value) ? `'${value}` : value;
 }
 
-function allowSubmission_(email) {
+function withinRateLimit_(email) {
   const cache = CacheService.getScriptCache();
-  const emailKey = "email:" + email;
-  const totalKey = "total";
+  const keys = { email: `rate:email:${email}`, total: "rate:total" };
+  const counts = cache.getAll(Object.values(keys));
+  const emailCount = Number(counts[keys.email] || 0);
+  const totalCount = Number(counts[keys.total] || 0);
 
-  const emailCount = Number(cache.get(emailKey) || 0);
-  const totalCount = Number(cache.get(totalKey) || 0);
-  if (emailCount >= MAX_PER_EMAIL_PER_HOUR || totalCount >= MAX_TOTAL_PER_HOUR) {
+  if (emailCount >= CONFIG.MAX_PER_EMAIL_PER_HOUR || totalCount >= CONFIG.MAX_TOTAL_PER_HOUR) {
     return false;
   }
-
-  cache.put(emailKey, String(emailCount + 1), 3600);
-  cache.put(totalKey, String(totalCount + 1), 3600);
+  cache.putAll({ [keys.email]: String(emailCount + 1), [keys.total]: String(totalCount + 1) }, 3600);
   return true;
 }
 
-function getOrCreateSheet_() {
+// -------------------------------------------------------------------- sheet
+
+function getSheet_() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = spreadsheet.getSheetByName(SHEET_NAME);
-
-  if (!sheet) {
-    sheet = spreadsheet.insertSheet(SHEET_NAME);
-  }
-
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow([
-      "Timestamp",
-      "Name",
-      "Email",
-      "Phone",
-      "Subject",
-      "Message",
-      "Source",
-    ]);
-  }
-
-  return sheet;
+  return spreadsheet.getSheetByName(CONFIG.SHEET_NAME) || spreadsheet.insertSheet(CONFIG.SHEET_NAME);
 }
 
-function sendNotification_(data) {
-  const subject = data.subject || "New website enquiry";
+// Returns { header text -> column number }, adding any missing headers.
+function ensureHeaders_(sheet) {
+  const lastColumn = sheet.getLastColumn();
+  const existing = lastColumn
+    ? sheet.getRange(1, 1, 1, lastColumn).getValues()[0].map((h) => String(h).trim())
+    : [];
 
-  const body = [
-    "New contact enquiry from JIS website",
+  const missing = COLUMNS.map(({ header }) => header).filter((h) => !existing.includes(h));
+  if (missing.length) {
+    sheet.getRange(1, existing.length + 1, 1, missing.length).setValues([missing]);
+  }
+
+  const headers = [...existing, ...missing];
+  sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  if (sheet.getFrozenRows() < 1) sheet.setFrozenRows(1);
+
+  return Object.fromEntries(headers.map((h, i) => [h, i + 1]));
+}
+
+function saveLead_(lead) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getSheet_();
+    const columnOf = ensureHeaders_(sheet);
+    const width = Math.max(...Object.values(columnOf));
+
+    const row = new Array(width).fill("");
+    for (const { key, header } of COLUMNS) {
+      row[columnOf[header] - 1] = sheetSafe_(lead[key] == null ? "" : lead[key]);
+    }
+    sheet.appendRow(row);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// -------------------------------------------------------------------- email
+
+function notify_(lead) {
+  const isAviation = /aviation/i.test(lead.source);
+  const subject = isAviation
+    ? `JIS Aviation Enquiry - ${lead.programme || lead.subject} - ${lead.name}`
+    : `JIS Website Enquiry - ${lead.subject} - ${lead.name}`;
+
+  const details = [
+    ["Name", lead.name],
+    ["Email", lead.email],
+    ["Phone", lead.phone],
+    ["Programme", lead.programme],
+    ["Area / Locality", lead.area],
+    ["City", lead.city],
+    ["Training mode", lead.mode],
+    ["Subject", lead.subject],
+    ["Source", lead.source],
+  ].filter(([, value]) => value);
+
+  const text = [
+    `New ${isAviation ? "aviation " : ""}enquiry from the JIS website`,
     "",
-    "Name: " + data.name,
-    "Email: " + data.email,
-    "Phone: " + data.phone,
-    "Subject: " + subject,
+    ...details.map(([label, value]) => `${label}: ${value}`),
     "",
     "Message:",
-    data.message,
+    lead.message,
   ].join("\n");
 
+  const rows = details
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#475569;white-space:nowrap">${escapeHtml_(label)}</td>` +
+        `<td style="padding:6px 0;color:#0f172a"><b>${escapeHtml_(value)}</b></td></tr>`
+    )
+    .join("");
+
+  const phoneDigits = lead.phone.replace(/[^\d+]/g, "");
+  const html = `
+    <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;max-width:560px">
+      <h2 style="margin:0 0 12px;color:#164e63">New ${isAviation ? "aviation " : ""}enquiry</h2>
+      <table style="border-collapse:collapse">${rows}</table>
+      <p style="margin:16px 0 4px;color:#475569">Message</p>
+      <div style="white-space:pre-wrap;background:#f1f5f9;border-radius:6px;padding:12px;color:#0f172a">${escapeHtml_(lead.message)}</div>
+      <p style="margin:16px 0 0">
+        <a href="mailto:${encodeURIComponent(lead.email)}" style="color:#0e7490">Reply by email</a>
+        &nbsp;·&nbsp;
+        <a href="tel:${escapeHtml_(phoneDigits)}" style="color:#0e7490">Call ${escapeHtml_(lead.phone)}</a>
+      </p>
+      <p style="margin:16px 0 0;color:#94a3b8;font-size:12px">Saved to the "${escapeHtml_(CONFIG.SHEET_NAME)}" sheet.</p>
+    </div>`;
+
   MailApp.sendEmail({
-    to: NOTIFICATION_EMAIL,
-    replyTo: data.email,
-    subject: "JIS Website Enquiry - " + subject,
-    body: body,
+    to: CONFIG.NOTIFICATION_EMAIL,
+    replyTo: lead.email,
+    name: "JIS Website",
+    subject,
+    body: text,
+    htmlBody: html,
   });
 }
 
+function escapeHtml_(value) {
+  return (value == null ? "" : String(value)).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
 function json_(payload) {
-  return ContentService
-    .createTextOutput(JSON.stringify(payload))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ------------------------------------------------------- run from the editor
+
+/** Run once after pasting: adds any missing column headers and grants access. */
+function setupSheet() {
+  const columns = Object.keys(ensureHeaders_(getSheet_()));
+  console.log(`"${CONFIG.SHEET_NAME}" columns: ${columns.join(", ")}`);
+}
+
+/**
+ * Optional check: sends ONE test aviation enquiry through doPost.
+ * It adds a real row to the sheet and sends a real email – delete the row after.
+ */
+function testAviationEnquiry() {
+  const result = doPost({
+    parameter: {
+      name: "Test Enquiry",
+      email: "test@example.com",
+      phone: "+919876543210",
+      subject: "Aviation enquiry - Cabin Crew",
+      message: "Programme: Cabin Crew\nArea / Locality: Urapakkam\nCity: Chennai\nTraining mode: Online",
+      programme: "Cabin Crew",
+      area: "Urapakkam",
+      city: "Chennai",
+      mode: "Online",
+      source: "JIS Website - Aviation",
+    },
+  });
+  console.log(result.getContent());
 }

@@ -1,5 +1,6 @@
-import { HeartPulse, Plane, UtensilsCrossed, MapPin } from "lucide-react";
+import { ArrowRight, HeartPulse, Plane, UtensilsCrossed, MapPin } from "lucide-react";
 import { Reveal } from "./utils";
+import { AVIATION_ENQUIRY_HASH } from "../lib/enquiry";
 import aviationImg from "../assets/optimized/aviation.webp";
 import healthImg from "../assets/optimized/health.webp";
 import hospitalityImg from "../assets/optimized/hospitality.webp";
@@ -7,7 +8,7 @@ import tourismImg from "../assets/optimized/tourism.webp";
 
 function Sectors() {
   const sectors = [
-    { Icon: Plane, title: "Aviation", image: aviationImg, desc: "Cabin crew, airport operations, MRO technicians, ground staff, and customer-facing aviation roles." },
+    { Icon: Plane, title: "Aviation", image: aviationImg, desc: "Cabin crew, airport operations, MRO technicians, ground staff, and customer-facing aviation roles.", enquiry: AVIATION_ENQUIRY_HASH },
     { Icon: HeartPulse, title: "Health", image: healthImg, desc: "Nurses, allied health staff, caregivers, paramedics, and hospital operations talent." },
     { Icon: UtensilsCrossed, title: "Hospitality", image: hospitalityImg, desc: "F&B, front office, housekeeping, guest experience, and hotel operations professionals." },
     { Icon: MapPin, title: "Tourism", image: tourismImg, desc: "Tour guides, travel consultants, hospitality coordinators, customer service, and booking specialists." },
@@ -52,6 +53,14 @@ function Sectors() {
                 <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-2xl font-black text-cyan-900">{sector.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-slate-600">{sector.desc}</p>
+                  {sector.enquiry && (
+                    <a
+                      href={sector.enquiry}
+                      className="mt-5 inline-flex items-center justify-center gap-2 self-start rounded-md bg-cyan-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-cyan-700 focus:outline-none focus:ring-4 focus:ring-cyan-100"
+                    >
+                      Enquire now <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </article>
             </Reveal>
