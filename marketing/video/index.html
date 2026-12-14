@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>JIS 60s video builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 14px system-ui, sans-serif; }
+  body { display: flex; gap: 16px; padding: 12px; box-sizing: border-box; }
+  canvas { height: calc(100vh - 24px); aspect-ratio: 9 / 16; background: #000; }
+  #panel { display: flex; flex-direction: column; gap: 8px; min-width: 180px; }
+  button { padding: 10px 14px; font-weight: 700; border-radius: 6px; border: 0; cursor: pointer; }
+  #status { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="panel">
+  <button id="preview">Preview (with sound)</button>
+  <button id="render">Render &amp; save MP4</button>
+  <div id="status">Loading…</div>
+</div>
+<script>
+"use strict";
+const W = 1080, H = 1920, TOTAL = 60;
+const cv = document.getElementById("c");
+const g = cv.getContext("2d");
+const statusEl = document.getElementById("status");
+const log = (m) => { statusEl.textContent = m; console.log("[video]", m); };
+
+// ---------------------------------------------------------------- timeline
+const DUR = [5.0, 9.8, 5.2, 6.4, 6.4, 9.0, 3.2, 2.3, 2.3];
+DUR.push(+(TOTAL - DUR.reduce((a, b) => a + b, 0)).toFixed(3)); // end card
+const START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const VO_DELAY = [0.5, 0.4, 0.35, 0.35, 0.35, 0.4, 0.3, 0.15, 0.15, 0.4];
+const CAPTION = [
+  "India's skies are growing faster than ever.",
+  "Every flight needs skilled people. JIS Consultancy, in association with GMR Aero, builds that talent.",
+  "Cabin crew, who make every journey memorable.",
+  "Aircraft maintenance technicians, who keep fleets flying safely.",
+  "Ground staff and airport teams, who keep every flight on time.",
+  "Our Recruit, Train, Deploy model makes candidates job-ready, in Chennai classrooms or online.",
+  "The same model powers healthcare,",
+  "hospitality,",
+  "and tourism.",
+  "",
+];
+const XFADE = 0.45;
+
+// ---------------------------------------------------------------- assets
+const IMG_FILES = { hero: "hero-bg.webp", aviation: "aviation.webp", rtd: "rtd.webp", health: "health.webp",
+  hosp: "hospitality.webp", tour: "tourism.webp", logo: "Jis logo.webp" };
+const img = {};
+let logoKeyed, voBuf = [], voDur = [];
+
+function loadImage(name) {
+  return new Promise((ok, fail) => {
+    const im = new Image();
+    im.onload = () => ok(im); im.onerror = fail;
+    im.src = "/src/assets/optimized/" + encodeURIComponent(name);
+  });
+}
+function keyLogo(im) { // remove the logo's black background
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+  const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const m = Math.max(d.data[i], d.data[i + 1], d.data[i + 2]);
+    d.data[i + 3] = Math.round(255 * Math.min(1, Math.max(0, (m - 28) / 60)));
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+
+// ---------------------------------------------------------------- helpers
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const appear = (lt, at, len = 0.6) => easeOut((lt - at) / len);
+
+function cover(im, cx, cy, z) {
+  const s = Math.max(W / im.width, H / im.height) * z;
+  const sw = W / s, sh = H / s;
+  const sx = clamp(cx * im.width - sw / 2, 0, im.width - sw);
+  const sy = clamp(cy * im.height - sh / 2, 0, im.height - sh);
+  g.drawImage(im, sx, sy, sw, sh, 0, 0, W, H);
+}
+function kenBurns(im, a, b, lt, dur) {
+  const t = ease(clamp(lt / dur, 0, 1));
+  cover(im, lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+}
+function shade(top = 0.75, bottom = 0.85) {
+  let gr = g.createLinearGradient(0, 0, 0, H * 0.45);
+  gr.addColorStop(0, `rgba(2,20,30,${top})`); gr.addColorStop(1, "rgba(2,20,30,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, W, H * 0.45);
+  gr = g.createLinearGradient(0, H * 0.55, 0, H);
+  gr.addColorStop(0, "rgba(2,20,30,0)"); gr.addColorStop(1, `rgba(2,20,30,${bottom})`);
+  g.fillStyle = gr; g.fillRect(0, H * 0.55, W, H * 0.45);
+}
+function text(str, x, y, { size = 60, weight = 700, color = "#fff", align = "center", spacing = 0, alpha = 1, dy = 0, shadow = true } = {}) {
+  if (alpha <= 0) return;
+  g.save();
+  g.globalAlpha *= alpha;
+  g.font = `${weight} ${size}px Poppins, "Segoe UI", sans-serif`;
+  g.textAlign = align; g.textBaseline = "alphabetic";
+  g.letterSpacing = spacing + "px";
+  if (shadow) { g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = 18; g.shadowOffsetY = 4; }
+  g.fillStyle = color;
+  g.fillText(str, x, y + dy);
+  g.restore();
+}
+function roundRect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function wrap(str, maxW, font) {
+  g.font = font;
+  const words = str.split(" "), lines = [];
+  let line = "";
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (g.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function pill(str, cx, y, { size = 38, bg = "#fbbf24", color = "#082f49", alpha = 1, padX = 34, h = 76 } = {}) {
+  if (alpha <= 0) return;
+  g.save(); g.globalAlpha *= alpha;
+  g.font = `700 ${size}px Poppins, sans-serif`;
+  const w = g.measureText(str).width + padX * 2;
+  g.shadowColor = "rgba(0,0,0,0.35)"; g.shadowBlur = 20; g.shadowOffsetY = 6;
+  g.fillStyle = bg; roundRect(cx - w / 2, y - h / 2, w, h, h / 2); g.fill();
+  g.shadowColor = "transparent";
+  g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(str, cx, y + 2);
+  g.restore();
+}
+function kickerTitle(lt, kicker, lines, y = 360, size = 104) {
+  const a = appear(lt, 0.15);
+  text(kicker, W / 2, y, { size: 34, weight: 700, color: "#fbbf24", spacing: 8, alpha: a, dy: (1 - a) * 30 });
+  lines.forEach((l, i) => {
+    const b = appear(lt, 0.3 + i * 0.15, 0.7);
+    text(l, W / 2, y + 120 + i * (size * 1.12), { size, weight: 800, alpha: b, dy: (1 - b) * 50 });
+  });
+}
+function plane(x, y, angle, size = 70, alpha = 1) {
+  g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(angle);
+  g.font = `${size}px "Segoe UI Symbol", "Segoe UI Emoji", sans-serif`;
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = 12;
+  g.fillText("✈", 0, 0);
+  g.restore();
+}
+
+// ---------------------------------------------------------------- scenes
+const ROLES = ["Cabin Crew", "MRO Technicians", "Ground Staff & Airport Ops"];
+function roleChips(lt, active) {
+  const y0 = 1130;
+  ROLES.forEach((r, i) => {
+    if (i > active) return;
+    const a = i === active ? appear(lt, 0.5) : 1;
+    const y = y0 + i * 108;
+    g.save(); g.globalAlpha = a;
+    g.font = "700 40px Poppins, sans-serif";
+    const w = g.measureText(r).width + 150;
+    const x = W / 2 - w / 2 + (1 - a) * -80;
+    g.fillStyle = i === active ? "#fbbf24" : "rgba(255,255,255,0.18)";
+    roundRect(x, y - 42, w, 84, 42); g.fill();
+    g.fillStyle = i === active ? "#082f49" : "#fff";
+    g.font = '38px "Segoe UI Symbol", sans-serif'; g.textAlign = "left"; g.textBaseline = "middle";
+    g.fillText(i === active ? "✈" : "✓", x + 34, y + 2);
+    g.font = "700 40px Poppins, sans-serif";
+    g.fillText(r, x + 96, y + 3);
+    g.restore();
+  });
+}
+
+const SCENES = [
+  { // 1 – India / aviation growth
+    draw(lt, d) {
+      kenBurns(img.hero, [0.5, 0.52, 1.0], [0.55, 0.5, 1.18], lt, d);
+      shade(0.8, 0.8);
+      kickerTitle(lt, "JIS CONSULTANCY", ["India's aviation", "is taking off"], 330);
+      const p = clamp((lt - 0.6) / 4.2, 0, 1);
+      const ax = -120, ay = 1350, bx = 1200, by = 760, cx = 540, cy = 900;
+      const pt = (t) => [(1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by];
+      g.save(); g.setLineDash([24, 20]); g.lineWidth = 9; g.lineCap = "round"; g.strokeStyle = "rgba(251,191,36,0.95)";
+      g.shadowColor = "rgba(251,191,36,0.6)"; g.shadowBlur = 16;
+      g.beginPath(); for (let t = 0; t <= p; t += 0.01) { const [x, y] = pt(t); t === 0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.restore();
+      if (p > 0 && p < 1) { const [x, y] = pt(p), [x2, y2] = pt(Math.min(1, p + 0.01)); plane(x, y, Math.atan2(y2 - y, x2 - x), 140); }
+    },
+  },
+  { // 2 – airport, JIS x GMR Aero
+    draw(lt, d) {
+      kenBurns(img.aviation, [0.24, 0.45, 1.05], [0.62, 0.45, 1.12], lt, d);
+      shade(0.8, 0.85);
+      kickerTitle(lt, "AVIATION", ["Skilled people", "for every flight"], 330);
+      const a = appear(lt, 3.2, 0.7);
+      text("JIS Consultancy", W / 2, 1110, { size: 76, weight: 800, alpha: a, dy: (1 - a) * 40 });
+      pill("in association with GMR Aero", W / 2, 1215, { alpha: appear(lt, 3.8, 0.7), size: 36 });
+    },
+  },
+  { // 3 – cabin crew
+    draw(lt, d) {
+      kenBurns(img.aviation, [0.74, 0.5, 1.25], [0.7, 0.5, 1.42], lt, d);
+      shade(0.8, 0.85);
+      kickerTitle(lt, "AVIATION TALENT", ["Cabin Crew"], 330, 116);
+      roleChips(lt, 0);
+    },
+  },
+  { // 4 – MRO
+    draw(lt, d) {
+      kenBurns(img.aviation, [0.42, 0.62, 1.5], [0.37, 0.66, 1.75], lt, d);
+      shade(0.8, 0.85);
+      kickerTitle(lt, "AIRCRAFT MAINTENANCE", ["MRO", "Technicians"], 330, 116);
+      roleChips(lt, 1);
+    },
+  },
+  { // 5 – ground staff / airport ops
+    draw(lt, d) {
+      kenBurns(img.aviation, [0.24, 0.76, 1.35], [0.3, 0.72, 1.15], lt, d);
+      shade(0.8, 0.85);
+      kickerTitle(lt, "ON THE GROUND", ["Ground Staff &", "Airport Ops"], 330, 104);
+      roleChips(lt, 2);
+    },
+  },
+  { // 6 – Recruit Train Deploy
+    draw(lt, d) {
+      const gr = g.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0, "#042f3d"); gr.addColorStop(1, "#0e7490");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      const steps = ["Recruit", "Train", "Deploy"];
+      text("OUR MODEL", W / 2, 320, { size: 34, color: "#fbbf24", spacing: 8, alpha: appear(lt, 0.1) });
+      steps.forEach((s, i) => {
+        const a = appear(lt, 0.4 + i * 0.5);
+        text(s + (i < 2 ? "  →" : ""), W / 2, 440 + i * 110, { size: 92, weight: 800, alpha: a, dy: (1 - a) * 40 });
+      });
+      const a = appear(lt, 1.6, 0.8);
+      g.save(); g.globalAlpha = a;
+      const cw = 900, ch = cw * img.rtd.height / img.rtd.width, cx = (W - cw) / 2, cy = 760 + (1 - a) * 60;
+      g.shadowColor = "rgba(0,0,0,0.4)"; g.shadowBlur = 40; g.shadowOffsetY = 12;
+      g.fillStyle = "#fff"; roundRect(cx - 12, cy - 12, cw + 24, ch + 24, 28); g.fill();
+      g.shadowColor = "transparent";
+      g.save(); roundRect(cx, cy, cw, ch, 20); g.clip(); g.drawImage(img.rtd, cx, cy, cw, ch); g.restore();
+      g.restore();
+    },
+  },
+  sector("health", [0.62, 0.5, 1.0], [0.56, 0.5, 1.12], "Health", "Nurses · Caregivers · Hospital teams"),
+  sector("hosp", [0.5, 0.45, 1.05], [0.47, 0.42, 1.16], "Hospitality", "Front office · F&B · Guest experience"),
+  sector("tour", [0.5, 0.5, 1.0], [0.5, 0.44, 1.12], "Tourism", "Travel consultants · Tour guides"),
+  { // 10 – end card
+    draw(lt, d) {
+      const gr = g.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0, "#000000"); gr.addColorStop(0.55, "#031820"); gr.addColorStop(1, "#073b48");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      // soft glow
+      const rg = g.createRadialGradient(W / 2, 640, 50, W / 2, 640, 700);
+      rg.addColorStop(0, "rgba(34,211,238,0.10)"); rg.addColorStop(1, "rgba(34,211,238,0)");
+      g.fillStyle = rg; g.fillRect(0, 0, W, H);
+      const a = appear(lt, 0.2, 0.9);
+      const lw = 760, lh = lw * logoKeyed.height / logoKeyed.width;
+      g.save(); g.globalAlpha = a;
+      const sc = 0.92 + 0.08 * a;
+      g.translate(W / 2, 640); g.scale(sc, sc);
+      g.drawImage(logoKeyed, -lw / 2, -lh / 2, lw, lh);
+      g.restore();
+      const b = appear(lt, 1.2, 0.7);
+      text("Recruit · Train · Deploy", W / 2, 1060, { size: 64, weight: 800, color: "#fbbf24", alpha: b, dy: (1 - b) * 30 });
+      text("Aviation · Health · Hospitality · Tourism", W / 2, 1150, { size: 38, weight: 600, alpha: appear(lt, 1.7) });
+      text("in association with GMR Aero", W / 2, 1220, { size: 32, weight: 500, color: "rgba(255,255,255,0.75)", alpha: appear(lt, 2.0) });
+      pill("☎  +91 87543 22109", W / 2, 1420, { alpha: appear(lt, 2.6), size: 46, h: 100, padX: 46 });
+      text("jisconsultancy.com", W / 2, 1580, { size: 54, weight: 700, alpha: appear(lt, 3.0) });
+      text("info@jisconsultancy.com", W / 2, 1650, { size: 36, weight: 500, color: "rgba(255,255,255,0.8)", alpha: appear(lt, 3.3) });
+      const f = clamp((lt - (d - 0.8)) / 0.8, 0, 1); // fade to black at the very end
+      if (f > 0) { g.fillStyle = `rgba(0,0,0,${f})`; g.fillRect(0, 0, W, H); }
+    },
+  },
+];
+function sector(key, a, b, title, sub) {
+  return {
+    draw(lt, d) {
+      kenBurns(img[key], a, b, lt, d);
+      shade(0.8, 0.85);
+      text("ALSO POWERING", W / 2, 330, { size: 34, color: "#fbbf24", spacing: 8, alpha: appear(lt, 0.05, 0.4) });
+      const t = appear(lt, 0.12, 0.5);
+      text(title, W / 2, 470, { size: 124, weight: 900, alpha: t, dy: (1 - t) * 60 });
+      text(sub, W / 2, 545, { size: 38, weight: 600, alpha: appear(lt, 0.4, 0.5) });
+    },
+  };
+}
+
+function caption(t) {
+  for (let i = 0; i < CAPTION.length; i++) {
+    if (!CAPTION[i]) continue;
+    const s = START[i] + VO_DELAY[i], e = s + voDur[i] + 0.25;
+    if (t < s - 0.1 || t > e + 0.3) continue;
+    const a = Math.min(clamp((t - s + 0.1) / 0.2, 0, 1), clamp((e + 0.3 - t) / 0.3, 0, 1));
+    const font = "600 44px Poppins, sans-serif";
+    const lines = wrap(CAPTION[i], 900, font);
+    const lh = 60, boxH = lines.length * lh + 44, y = 1690 - boxH;
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = "rgba(0,0,0,0.55)"; roundRect(60, y, W - 120, boxH, 24); g.fill();
+    g.font = font; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+    lines.forEach((l, k) => g.fillText(l, W / 2, y + 22 + lh / 2 + k * lh));
+    g.restore();
+  }
+}
+
+function sceneAt(t) { let i = 0; while (i < START.length - 1 && t >= START[i + 1]) i++; return i; }
+function drawAt(t) {
+  t = clamp(t, 0, TOTAL);
+  const i = sceneAt(t), lt = t - START[i];
+  g.save(); g.globalAlpha = 1; SCENES[i].draw(lt, DUR[i]); g.restore();
+  // cross-fade out of the previous scene
+  if (i > 0 && lt < XFADE) {
+    g.save(); g.globalAlpha = 1 - lt / XFADE; SCENES[i - 1].draw(DUR[i - 1] + lt, DUR[i - 1]); g.restore();
+  }
+  if (i < SCENES.length - 1 || lt < 1) caption(t);
+}
+window.drawAt = drawAt;
+
+// ---------------------------------------------------------------- audio
+function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+function buildAudio(ac, out, t0) {
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 3;
+  const master = ac.createGain(); master.gain.value = 0.95;
+  comp.connect(master); master.connect(out);
+
+  // voice
+  const voice = ac.createGain(); voice.gain.value = 1.15; voice.connect(comp);
+  voBuf.forEach((buf, i) => {
+    const s = ac.createBufferSource(); s.buffer = buf; s.connect(voice); s.start(t0 + START[i] + VO_DELAY[i]);
+  });
+
+  // music bus with ducking under the voice
+  const music = ac.createGain(); music.connect(comp);
+  const BASE = 0.55, DUCK = 0.28;
+  music.gain.setValueAtTime(0, t0);
+  music.gain.linearRampToValueAtTime(BASE, t0 + 1.5);
+  voBuf.forEach((buf, i) => {
+    const s = t0 + START[i] + VO_DELAY[i];
+    music.gain.setTargetAtTime(DUCK, s - 0.15, 0.08);
+    music.gain.setTargetAtTime(BASE, s + buf.duration + 0.1, 0.25);
+  });
+  music.gain.setTargetAtTime(0, t0 + TOTAL - 2.2, 0.6);
+
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; lp.connect(music);
+  const bpm = 100, beat = 60 / bpm, bar = beat * 4;
+  const CH = [[48, 60, 64, 67, 72], [43, 59, 62, 67, 71], [45, 57, 60, 64, 69], [41, 57, 60, 65, 69]]; // C G Am F
+  const bars = Math.ceil(TOTAL / bar);
+  for (let b = 0; b < bars; b++) {
+    const ch = CH[b % 4], ts = t0 + b * bar;
+    // pad
+    ch.slice(1, 4).forEach((n) => {
+      [-7, 7].forEach((det) => {
+        const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = midi(n); o.detune.value = det;
+        const e = ac.createGain(); e.gain.setValueAtTime(0, ts);
+        e.gain.linearRampToValueAtTime(0.028, ts + 0.6); e.gain.setValueAtTime(0.028, ts + bar - 0.3);
+        e.gain.linearRampToValueAtTime(0, ts + bar + 0.4);
+        o.connect(e); e.connect(lp); o.start(ts); o.stop(ts + bar + 0.5);
+      });
+    });
+    // bass
+    const bo = ac.createOscillator(); bo.type = "sine"; bo.frequency.value = midi(ch[0]);
+    const be = ac.createGain(); be.gain.setValueAtTime(0, ts); be.gain.linearRampToValueAtTime(0.22, ts + 0.05);
+    be.gain.exponentialRampToValueAtTime(0.06, ts + bar); be.gain.linearRampToValueAtTime(0, ts + bar + 0.05);
+    bo.connect(be); be.connect(music); bo.start(ts); bo.stop(ts + bar + 0.1);
+    // arpeggio + soft kick after the intro
+    if (b >= 2) {
+      for (let k = 0; k < 8; k++) {
+        const tn = ts + k * beat / 2, n = ch[1 + (k % 4)] + 12;
+        const o = ac.createOscillator(); o.type = "triangle"; o.frequency.value = midi(n);
+        const e = ac.createGain(); e.gain.setValueAtTime(0, tn); e.gain.linearRampToValueAtTime(0.05, tn + 0.01);
+        e.gain.exponentialRampToValueAtTime(0.001, tn + 0.35);
+        o.connect(e); e.connect(music); o.start(tn); o.stop(tn + 0.4);
+      }
+      for (let k = 0; k < 4; k++) {
+        const tk = ts + k * beat;
+        if (tk > t0 + TOTAL - 3) break;
+        const o = ac.createOscillator(); o.frequency.setValueAtTime(110, tk); o.frequency.exponentialRampToValueAtTime(42, tk + 0.14);
+        const e = ac.createGain(); e.gain.setValueAtTime(0.32, tk); e.gain.exponentialRampToValueAtTime(0.001, tk + 0.3);
+        o.connect(e); e.connect(music); o.start(tk); o.stop(tk + 0.32);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- run
+async function play(record) {
+  const ac = new AudioContext({ sampleRate: 48000 });
+  await ac.resume();
+  const dest = ac.createMediaStreamDestination();
+  const out = ac.createGain(); out.connect(dest); out.connect(ac.destination);
+
+  let rec, chunks = [], mime = "";
+  if (record) {
+    const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    mime = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4",
+      "video/webm;codecs=vp9,opus", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m));
+    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 10_000_000, audioBitsPerSecond: 192_000 });
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    rec.start(1000);
+  }
+  const t0 = ac.currentTime + 0.3;
+  buildAudio(ac, out, t0);
+  log((record ? "Recording (" + mime + ")" : "Previewing") + "…");
+  await new Promise((done) => {
+    const tick = () => {
+      const t = ac.currentTime - t0;
+      drawAt(Math.max(0, t));
+      if (t < TOTAL + 0.2) { requestAnimationFrame(tick); log(`${record ? "Recording" : "Preview"} ${t.toFixed(1)} / ${TOTAL}s`); }
+      else done();
+    };
+    tick();
+  });
+  if (record) {
+    await new Promise((r) => { rec.onstop = r; rec.stop(); });
+    const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
+    const blob = new Blob(chunks, { type: mime });
+    log(`Saving ${(blob.size / 1e6).toFixed(1)} MB…`);
+    const res = await fetch(`/save?name=jis-aviation-60s.${ext}`, { method: "POST", body: blob });
+    log(await res.text() + ` (${(blob.size / 1e6).toFixed(1)} MB, ${mime})`);
+    window.lastSave = { ok: res.ok, size: blob.size, mime };
+  } else log("Preview finished");
+  ac.close();
+}
+
+(async () => {
+  try {
+    await document.fonts.load("800 100px Poppins"); await document.fonts.load("600 40px Poppins");
+    await document.fonts.load("900 100px Poppins"); await document.fonts.load("500 30px Poppins");
+    const entries = await Promise.all(Object.entries(IMG_FILES).map(async ([k, f]) => [k, await loadImage(f)]));
+    entries.forEach(([k, v]) => (img[k] = v));
+    logoKeyed = keyLogo(img.logo);
+    // durations for captions before audio is decoded
+    const ac = new OfflineAudioContext(1, 1, 48000);
+    voBuf = await Promise.all(Array.from({ length: 10 }, (_, i) =>
+      fetch(`/marketing/video/vo/${String(i + 1).padStart(2, "0")}.wav`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b))));
+    voDur = voBuf.map((b) => b.duration);
+    drawAt(0.01);
+    window.ready = true;
+    log("Ready. Scenes: " + DUR.map((d) => d.toFixed(1)).join(", ") + "\nVO: " + voDur.map((d) => d.toFixed(1)).join(", "));
+  } catch (e) { log("Load error: " + e); console.error(e); }
+})();
+document.getElementById("preview").onclick = () => play(false);
+document.getElementById("render").onclick = () => play(true);
+</script>
+</body>
+</html>
