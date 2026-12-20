@@ -3,11 +3,6 @@ import { InstagramIcon, LinkedinIcon, Reveal } from "./utils";
 import jiLogo from "../assets/optimized/Jis logo.webp";
 
 function Footer() {
-  const scroll = (id) =>
-    document.getElementById(id)?.scrollIntoView({
-      behavior: "smooth",
-    });
-
   const columns = [
     {
       title: "Company",
@@ -20,7 +15,7 @@ function Footer() {
         { label: "Contact", id: "contact" },
       ],
     },
-    { title: "Sectors", links: ["Aviation", "Health", "Hospitality", "Tourism"] },
+    { title: "Sectors", links: ["Aviation", "Health", "Hospitality", "Soft Skills Training"] },
   ];
 
   return (
@@ -33,6 +28,8 @@ function Footer() {
               <img
                 src={jiLogo}
                 alt="JIS Consultancy - Professional Recruitment & Training Logo"
+                width="336"
+                height="224"
                 loading="lazy"
                 decoding="async"
                 className="h-20 w-24 object-contain sm:h-24 sm:w-28"
@@ -53,17 +50,17 @@ JIS creates a connected ecosystem where talent is identified, trained, and deplo
           {columns.map((column, colIndex) => (
             <Reveal key={column.title} delay={colIndex * 80}>
             <div className={column.title === "Sectors" ? "hidden sm:block" : ""}>
-              <h3 className="text-sm font-extrabold uppercase tracking-[0.16em] text-cyan-900">{column.title}</h3>
+              <h2 className="text-sm font-extrabold uppercase tracking-[0.16em] text-cyan-900">{column.title}</h2>
               <ul className="mt-5 space-y-3">
                 {column.links.map((link) => (
                   <li key={column.title === "Company" ? link.id : link}>
                     {column.title === "Company" ? (
-                      <button
-                        onClick={() => scroll(link.id)}
-                        className="text-left text-sm text-slate-600 transition hover:text-cyan-900 cursor-pointer"
+                      <a
+                        href={`#${link.id}`}
+                        className="text-left text-sm text-slate-600 transition hover:text-cyan-900"
                       >
                         {link.label}
-                      </button>
+                      </a>
                     ) : (
                       <span className="text-sm text-slate-600">{link}</span>
                     )}
@@ -75,7 +72,7 @@ JIS creates a connected ecosystem where talent is identified, trained, and deplo
           ))}
 
           <div>
-            <h3 className="text-sm font-extrabold uppercase tracking-[0.16em] text-cyan-900">Connect</h3>
+            <h2 className="text-sm font-extrabold uppercase tracking-[0.16em] text-cyan-900">Connect</h2>
             <ul className="mt-5 space-y-3">
               {[
                 { label: "info@jisconsultancy.com", Icon: Mail, href: "mailto:info@jisconsultancy.com" },

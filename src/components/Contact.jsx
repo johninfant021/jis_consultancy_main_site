@@ -21,7 +21,7 @@ const MESSAGE_FIELD = {
 };
 
 const inputClass = (hasError) =>
-  `w-full rounded-md border bg-white px-4 py-3 text-sm text-cyan-900 outline-none transition placeholder:text-slate-400 focus:border-cyan-600 focus:ring-4 focus:ring-cyan-50 ${
+  `w-full rounded-md border bg-white px-4 py-3 text-sm text-cyan-900 outline-none transition placeholder:text-slate-400 focus:border-cyan-700 focus:ring-2 focus:ring-cyan-700/40 ${
     hasError ? "border-red-400" : "border-slate-200"
   }`;
 
@@ -149,7 +149,7 @@ function Contact() {
                     <div className="min-w-0">
                       <p className="text-sm font-black text-cyan-900">{label}</p>
                       {href ? (
-                        <a href={href} className="mt-1 block break-words text-sm text-cyan-600 hover:text-cyan-900 hover:underline">{value}</a>
+                        <a href={href} className="mt-1 block break-words text-sm text-cyan-700 hover:text-cyan-900 hover:underline">{value}</a>
                       ) : (
                         <p className="mt-1 break-words text-sm text-slate-600">{value}</p>
                       )}
@@ -210,7 +210,7 @@ function Contact() {
               >
                 <div aria-live="assertive">
                   {errors.form && (
-                    <p role="alert" className="mb-5 rounded-md border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
+                    <p className="mb-5 rounded-md border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
                       {errors.form}
                     </p>
                   )}

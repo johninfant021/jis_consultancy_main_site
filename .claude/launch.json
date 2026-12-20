@@ -4,14 +4,37 @@
     {
       "name": "jis-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
       "port": 5173
     },
     {
       "name": "jis-video",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["marketing/video/server.cjs", "."],
+      "runtimeArgs": [
+        "marketing/video/server.cjs",
+        "."
+      ],
       "port": 5199
+    },
+    {
+      "name": "jis-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
     }
   ]
 }

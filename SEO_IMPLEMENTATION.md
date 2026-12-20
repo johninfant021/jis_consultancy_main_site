@@ -1,94 +1,75 @@
-# SEO Implementation Summary - JIS Consultancy
+# SEO status – JIS Consultancy
 
-## ✅ Completed SEO Enhancements
+Last reviewed: 20 December 2026. The site is a single page, so everything
+below applies to https://jisconsultancy.com/.
 
-### 1. **Meta Tags** (Added to index.html)
-- ✅ Meta Description: Comprehensive description of JIS Consultancy services
-- ✅ Author Tag: Company name
-- ✅ Robots Tag: Allows indexing and following
-- ✅ Language Tag: English specified
+## In place
 
-### 2. **Open Graph Tags** (Social Media Preview)
-- ✅ og:type: website
-- ✅ og:title, og:description, og:image
-- ✅ og:url: Canonical URL
-- ✅ og:site_name: Brand name
+### Page metadata (`index.html`)
+- Title: "JIS Consultancy | Recruit, Train & Deploy Industry-Ready Professionals".
+- Meta description, under 160 characters.
+- `robots` meta allowing indexing, large image previews and full snippets.
+- Canonical URL: `https://jisconsultancy.com/`.
+- `theme-color`, `lang="en"`.
 
-### 3. **Twitter Card Tags**
-- ✅ twitter:card: summary_large_image
-- ✅ twitter:title, twitter:description, twitter:image
+### Social previews
+- Open Graph: type, URL, title, description, site name, locale (`en_IN`),
+  and image `og-image.jpg` (1200×630) with its type, size and alt text.
+- Twitter card `summary_large_image` with title, description, image and image alt.
 
-### 4. **Canonical URL**
-- ✅ Set canonical link to prevent duplicate content
+### Structured data (JSON-LD in `index.html`)
+- `Organization`: name, URL, logo, image, email, phone, postal address,
+  contact point, and LinkedIn and Instagram profiles (`sameAs`).
+- `Service`: "Professional Recruitment & Training", linked to the organisation.
+- `Service`: "Online Soft Skills Training", serving India, for schools,
+  colleges, corporates and MSMEs.
 
-### 5. **Structured Data (JSON-LD)**
-- ✅ Organization Schema: Company information, logo, contact
-- ✅ Service Schema: Service offerings and areas served
-- ✅ Social Profile Links: LinkedIn and Instagram
+### Crawling
+- `public/robots.txt` allows everything and points to the sitemap.
+- `public/sitemap.xml` lists the home page and the Open Graph image.
+  Update `<lastmod>` when the content changes.
 
-### 6. **Sitemap**
-- ✅ sitemap.xml created with all pages
-- ✅ Image sitemap included
-- ✅ Priority and frequency specified for each page
+### Content and HTML
+- The full page HTML is prerendered at build time (`scripts/prerender.js`),
+  so crawlers that do not run JavaScript still see all text, headings,
+  links and images.
+- One `<h1>`: "Industry academia collaboration – Recruit, train & deploy
+  industry-ready professionals". Each section has an `<h2>`, with `<h3>`/`<h4>` below.
+- Landmarks: `<header>`, labelled `<nav>`, `<main>`, `<footer>`.
+- Navigation uses real `#section` links that crawlers can follow.
+- Every content image has descriptive alt text; the hero background is
+  decorative and has empty alt text.
 
-### 7. **Robots.txt**
-- ✅ robots.txt created for search engine crawling directives
-- ✅ Sitemap location specified
+### Performance
+- Images are WebP. Below-the-fold images use `loading="lazy"`; the hero image
+  is preloaded with high fetch priority.
+- Images in flexible containers carry `width`/`height` so they do not shift
+  the layout as they load.
+- Google Fonts is preconnected and loads only the Poppins weights in use
+  (400, 600, 700, 800, 900) with `display=swap`.
+- Favicons: `favicon.ico` (16, 32, 48 px), `icon-192.png`, and
+  `apple-touch-icon.png` (180 px).
 
-### 8. **Image Optimization**
-- ✅ All images converted to WEBP format (optimized folder)
-- ✅ Descriptive alt text for all images
-- ✅ Lazy loading enabled for performance
-- ✅ Optimized image sizes
+## Still to do (outside the code)
 
-### 9. **Semantic HTML**
-- ✅ Proper heading hierarchy (H1, H2, H3)
-- ✅ Semantic tags (section, article, nav, footer)
-- ✅ Image alt text descriptive and SEO-friendly
+1. **Google Search Console**: verify ownership. Either use DNS verification,
+   or paste the HTML-tag code into the commented-out
+   `google-site-verification` meta tag in `index.html`. Then submit
+   `https://jisconsultancy.com/sitemap.xml`.
+2. **Bing Webmaster Tools**: import the site from Search Console.
+3. **Social profiles**: confirm the LinkedIn and Instagram URLs in the
+   JSON-LD and footer are the real profiles.
+4. **Core Web Vitals**: after deploying, check PageSpeed Insights for the
+   live URL (mobile and desktop).
+5. **Analytics**: none is installed, and the privacy policy says the site uses
+   no analytics cookies. If you add analytics, update the privacy policy and
+   add a consent banner where required.
 
-### 10. **Performance**
-- ✅ Preconnect to Google Fonts
-- ✅ Async/defer loading for scripts
-- ✅ WEBP images for faster loading
+## Ideas for later
 
-## 📝 Additional Recommendations
-
-1. **Google Search Console**
-   - Add sitemap.xml to Google Search Console
-   - Verify site ownership
-   - Monitor search performance
-
-2. **Google Analytics**
-   - Add Google Analytics tracking code
-   - Monitor user behavior and conversions
-
-3. **Business Schema**
-   - Consider adding more detailed LocalBusiness schema if physical location exists
-   - Add business hours if applicable
-
-4. **Page Speed**
-   - Monitor and optimize Core Web Vitals
-   - Use Google PageSpeed Insights
-
-5. **Mobile Optimization**
-   - Ensure responsive design (already implemented)
-   - Test on mobile devices
-
-6. **Content Strategy**
-   - Create blog/news section for regular updates
-   - Add FAQ schema for common questions
-   - Create industry-specific content
-
-## 🔗 SEO Files Created/Updated
-
-- `index.html` - Enhanced with complete SEO metadata
-- `public/sitemap.xml` - XML sitemap for all pages
-- `public/robots.txt` - Search engine crawling directives
-- Component images - Updated alt text with SEO-friendly descriptions
-
-## 📊 Sectors Covered for SEO
-
-- Aviation professionals and jobs
-- Healthcare and medical staff
-- Hospitality industry positions
-- Tourism and travel careers
+- `LocalBusiness` structured data with opening hours (Mon–Fri 10 AM–6 PM IST).
+- An FAQ section with `FAQPage` structured data.
+- Separate pages per sector (aviation, health, hospitality, soft skills) to rank
+  for sector-specific searches; each would need its own title, description,
+  canonical URL and sitemap entry.
+- Self-host the Poppins font files to remove the request to Google Fonts.

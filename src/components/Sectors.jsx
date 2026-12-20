@@ -1,17 +1,31 @@
-import { ArrowRight, HeartPulse, Plane, UtensilsCrossed, MapPin } from "lucide-react";
+import { ArrowRight, HeartPulse, Plane, Presentation, UtensilsCrossed } from "lucide-react";
 import { Reveal } from "./utils";
-import { AVIATION_ENQUIRY_HASH } from "../lib/enquiry";
+import { AVIATION_FORM_URL } from "../lib/enquiry";
 import aviationImg from "../assets/optimized/aviation.webp";
 import healthImg from "../assets/optimized/health.webp";
 import hospitalityImg from "../assets/optimized/hospitality.webp";
-import tourismImg from "../assets/optimized/tourism.webp";
+import softSkillsImg from "../assets/optimized/soft-skills.webp";
 
 function Sectors() {
   const sectors = [
-    { Icon: Plane, title: "Aviation", image: aviationImg, desc: "Cabin crew, airport operations, MRO technicians, ground staff, and customer-facing aviation roles.", enquiry: AVIATION_ENQUIRY_HASH },
+    {
+      Icon: Plane,
+      title: "Aviation",
+      image: aviationImg,
+      desc: "Cabin crew, airport operations, MRO technicians, ground staff, and customer-facing aviation roles.",
+      enquiry: { href: AVIATION_FORM_URL, external: true, hint: "about aviation programmes (opens a Google Form in a new tab)" },
+    },
     { Icon: HeartPulse, title: "Health", image: healthImg, desc: "Nurses, allied health staff, caregivers, paramedics, and hospital operations talent." },
     { Icon: UtensilsCrossed, title: "Hospitality", image: hospitalityImg, desc: "F&B, front office, housekeeping, guest experience, and hotel operations professionals." },
-    { Icon: MapPin, title: "Tourism", image: tourismImg, desc: "Tour guides, travel consultants, hospitality coordinators, customer service, and booking specialists." },
+    {
+      Icon: Presentation,
+      title: "Soft Skills Training",
+      image: softSkillsImg,
+      alt: "Trainees in a training room watching a presenter",
+      badge: "Online across India",
+      desc: "Personality development, public speaking, leadership skills, communication skills and business English.",
+      audiences: ["For Schools", "For Colleges", "For Corporates & MSMEs"],
+    },
   ];
 
   return (
@@ -40,12 +54,17 @@ function Sectors() {
                 <div className="relative h-52 overflow-hidden">
                   <img
                     src={sector.image}
-                    alt={`${sector.title} workforce`}
+                    alt={sector.alt ?? `${sector.title} workforce`}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-cyan-950/70 to-transparent" />
+                  {sector.badge && (
+                    <span className="absolute right-4 top-4 rounded-md bg-white px-2.5 py-1 text-xs font-black uppercase tracking-[0.12em] text-cyan-900 shadow-sm">
+                      {sector.badge}
+                    </span>
+                  )}
                   <div className="absolute bottom-4 left-4 flex h-11 w-11 items-center justify-center rounded-md bg-white text-cyan-900">
                     <sector.Icon size={23} />
                   </div>
@@ -53,12 +72,27 @@ function Sectors() {
                 <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-2xl font-black text-cyan-900">{sector.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-slate-600">{sector.desc}</p>
+                  {sector.audiences && (
+                    <ul className="mt-4 flex flex-wrap gap-2" aria-label="Who it is for">
+                      {sector.audiences.map((audience) => (
+                        <li
+                          key={audience}
+                          className="rounded-md border border-cyan-100 bg-cyan-50 px-2.5 py-1 text-xs font-bold text-cyan-900"
+                        >
+                          {audience}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {sector.enquiry && (
                     <a
-                      href={sector.enquiry}
-                      className="mt-5 inline-flex items-center justify-center gap-2 self-start rounded-md bg-cyan-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-cyan-700 focus:outline-none focus:ring-4 focus:ring-cyan-100"
+                      href={sector.enquiry.href}
+                      {...(sector.enquiry.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="mt-5 inline-flex items-center justify-center gap-2 self-start rounded-md bg-cyan-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-cyan-700"
                     >
-                      Enquire now <ArrowRight size={16} aria-hidden="true" />
+                      Enquire now{" "}
+                      <span className="sr-only">{sector.enquiry.hint}</span>
+                      <ArrowRight size={16} aria-hidden="true" />
                     </a>
                   )}
                 </div>

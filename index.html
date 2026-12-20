@@ -2,13 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- SEO Meta Tags -->
     <title>JIS Consultancy | Recruit, Train & Deploy Industry-Ready Professionals</title>
-    <meta name="description" content="JIS Consultancy specializes in identifying, training, and deploying skilled professionals across aviation, health, hospitality, and tourism sectors. Industry-academia collaboration for workforce excellence." />
+    <meta name="description" content="JIS Consultancy recruits, trains and deploys professionals for aviation, health and hospitality, and offers online soft skills training across India." />
     <meta name="author" content="JIS Consultancy" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="theme-color" content="#164e63" />
@@ -32,9 +33,11 @@
     <meta name="twitter:title" content="JIS Consultancy | Industry-Ready Professional Training" />
     <meta name="twitter:description" content="Recruit, Train and Deploy industry-ready professionals across multiple sectors" />
     <meta name="twitter:image" content="https://jisconsultancy.com/og-image.jpg" />
+    <meta name="twitter:image:alt" content="JIS Consultancy - industry academia collaboration" />
 
-    <!-- Google Site Verification (add your verification code) -->
-    <!-- <meta name="google-site-verification" content="your_verification_code_here" /> -->
+    <!-- Google Search Console: paste the code from Search Console > Settings > Ownership
+         verification > HTML tag, then uncomment. Not enabled: no code has been issued yet. -->
+    <!-- <meta name="google-site-verification" content="REPLACE_WITH_CODE" /> -->
 
     <!-- Fonts: only the Poppins weights the site uses (400, 600, 700, 800, 900) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -82,6 +85,22 @@
       "description": "RTD Model - Recruit, Train, and Deploy industry-ready professionals",
       "provider": { "@id": "https://jisconsultancy.com/#organization" },
       "serviceType": ["Recruitment", "Training", "Deployment"]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "Online Soft Skills Training",
+      "description": "Personality development, public speaking, leadership skills, communication skills and business English for schools, colleges, corporates and MSMEs.",
+      "provider": { "@id": "https://jisconsultancy.com/#organization" },
+      "serviceType": "Soft skills training",
+      "areaServed": { "@type": "Country", "name": "India" },
+      "audience": [
+        { "@type": "EducationalAudience", "educationalRole": "School" },
+        { "@type": "EducationalAudience", "educationalRole": "College" },
+        { "@type": "BusinessAudience", "name": "Corporates & MSMEs" }
+      ]
     }
     </script>
   </head>

@@ -38,6 +38,8 @@ function OperatingModels() {
               <img
                 src={aiImage}
                 alt="Academic and industry collaboration opportunities"
+                width="1693"
+                height="929"
                 loading="lazy"
                 decoding="async"
                 className="w-full object-contain"

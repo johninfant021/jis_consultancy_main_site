@@ -10,7 +10,6 @@ import About from "./components/About";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import PrivacyNotice from "./components/PrivacyNotice";
-import AviationEnquiry from "./components/AviationEnquiry";
 
 export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -18,28 +17,31 @@ export default function App() {
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 500);
     onScroll();
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
     <div className="min-h-screen overflow-x-hidden font-sans">
       <Navbar />
-      <Hero />
-      <About />
-      <Services />
-      <OperatingModels />
-      <RTDModel />
-      <Sectors />
-      <Contact />
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Hero />
+        <About />
+        <Services />
+        <OperatingModels />
+        <RTDModel />
+        <Sectors />
+        <Contact />
+      </main>
       <Footer />
       <PrivacyNotice />
-      <AviationEnquiry />
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label="Scroll to top"
-        className={`fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-md bg-cyan-800 text-white shadow-lg shadow-cyan-950/20 transition duration-300 hover:bg-cyan-700 focus:outline-none focus:ring-4 focus:ring-cyan-100 sm:bottom-6 sm:right-6 ${
+        aria-hidden={!showScrollTop}
+        tabIndex={showScrollTop ? 0 : -1}
+        className={`fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-md bg-cyan-800 text-white shadow-lg shadow-cyan-950/20 transition duration-300 hover:bg-cyan-700 sm:bottom-6 sm:right-6 ${
           showScrollTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
         }`}
       >

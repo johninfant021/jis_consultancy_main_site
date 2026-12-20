@@ -85,6 +85,8 @@ function RTDModel() {
                   <img
                     src={rtdImage}
                     alt="Recruit Train Deploy process"
+                    width="1000"
+                    height="667"
                     loading="lazy"
                     decoding="async"
                     className="w-full bg-white object-cover"
@@ -102,7 +104,7 @@ function RTDModel() {
                       <div className="flex h-10 w-10 items-center justify-center rounded-md bg-cyan-900 text-white sm:h-12 sm:w-12">
                         <Icon size={21} className="sm:h-[23px] sm:w-[23px]" />
                       </div>
-                      <span className="text-3xl font-black leading-none text-cyan-100 sm:text-4xl">{num}</span>
+                      <span aria-hidden="true" className="text-3xl font-black leading-none text-cyan-100 sm:text-4xl">{num}</span>
                     </div>
 
                     <div className="mt-4 sm:mt-6">
@@ -192,7 +194,7 @@ function RTDModel() {
                     <div>
                       <p
                         className={`text-xs font-black uppercase tracking-[0.16em] ${
-                          index === 0 ? "text-cyan-700" : "text-amber-600"
+                          index === 0 ? "text-cyan-700" : "text-amber-700"
                         }`}
                       >
                         {label}

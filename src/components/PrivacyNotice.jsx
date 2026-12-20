@@ -25,17 +25,19 @@ function PrivacyNotice() {
             <X size={20} />
           </button>
         </div>
-        <p className="mt-1 text-xs text-slate-500">Last updated: 14 December 2026</p>
+        <p className="mt-1 text-xs text-slate-500">Last updated: 20 December 2026</p>
 
         <div className="mt-6 space-y-5 text-sm leading-7">
           <section>
             <h3 className="font-bold text-cyan-900">What we collect</h3>
             <p>
               When you use the contact form, we collect your name, email address, phone number, the
-              subject and your message. When you use the aviation enquiry form, we collect your name,
-              email address, phone number, the programme you are interested in, your area and city, and
-              whether you prefer classroom or online training. We do not use analytics or advertising
-              cookies on this website.
+              subject and your message. We do not use analytics or advertising cookies on this website.
+            </p>
+            <p className="mt-3">
+              The aviation "Enquire now" button opens a separate Google Form for GMR Aero Academy, Kochi.
+              Answers given there are collected through Google Forms, not by this website, and are
+              handled by that form's owner.
             </p>
           </section>
           <section>

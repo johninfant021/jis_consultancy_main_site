@@ -25,6 +25,15 @@ section[id] {
   scroll-margin-top: 6.5rem;
 }
 
+/* Visible keyboard focus for links, buttons and radios. In the base layer so a
+   utility such as focus-visible:outline-white can still override it on dark areas. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-cyan-700);
+    outline-offset: 3px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

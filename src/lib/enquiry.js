@@ -2,8 +2,9 @@ export const GOOGLE_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbyP35cjnSt1i3QJxEUOW57r6_2Nv6_LNKYyeXKl9c48y9QDIrDo2bXBEgkefrrkac1Q-g/exec";
 export const CONTACT_EMAIL = "info@jisconsultancy.com";
 
-// Any link to this hash opens the aviation enquiry pop-up.
-export const AVIATION_ENQUIRY_HASH = "#aviation-enquiry";
+// Aviation enquiries go to this Google Form (GMR Aero Academy, Kochi; code JIS).
+export const AVIATION_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSeHVKZ1qJ3tM1rmsFaBJUmpEhDysTwnNKQmIcUzeSBaChTQdg/viewform";
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
